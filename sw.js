@@ -1,12 +1,13 @@
 /* Sürümü değiştirdiğinde (herhangi bir dosyayı güncellediğinde) bu numarayı artır:
    böylece telefon yeni sürümü indirir ve eski önbelleği siler. */
-const CACHE = "ingilizce-v3";
+const CACHE = "ingilizce-v4";
 
 const ASSETS = [
   "./",
   "./index.html",
   "./kelime.html",
   "./yds.html",
+  "./ileri.html",
   "./manifest.webmanifest",
   "./apple-touch-icon.png",
   "./icon-192.png",

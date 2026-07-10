@@ -1,0 +1,4426 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="YDS İleri">
+<meta name="theme-color" content="#4f46e5">
+<title>YDS İleri</title>
+<style>
+  :root{
+    --bg1:#eaeef6; --bg2:#dde3ef; --ink:#1c2333; --muted:#6b7385; --line:#d3dae7;
+    --card:#ffffff; --panel:#ffffff; --brand:#4f46e5; --brand-soft:#e7e6fb;
+    --ok:#059669; --ok-soft:#d9f2e8; --bad:#dc2626; --bad-soft:#fbe2e2;
+    --shadow:0 18px 40px -20px rgba(28,35,51,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg1:#12151d; --bg2:#0c0e14; --ink:#eef1f8; --muted:#9aa2b4; --line:#2a2f3d;
+      --card:#1a1f2b; --panel:#161b26; --brand:#8b87ff; --brand-soft:#26264a;
+      --ok:#34d399; --ok-soft:#123528; --bad:#f87171; --bad-soft:#3a1414;
+      --shadow:0 18px 40px -20px rgba(0,0,0,.6);}
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:linear-gradient(165deg,var(--bg1),var(--bg2));min-height:100dvh;
+    display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),14px) 15px max(env(safe-area-inset-bottom),16px);
+    -webkit-user-select:none;user-select:none}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .brand{font-size:17px;font-weight:800;letter-spacing:-.3px;flex:1;line-height:1.1}
+  .brand small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+  .icon-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);height:38px;border-radius:12px;
+    font-size:13px;font-weight:700;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .icon-btn:active{transform:scale(.96)}
+  .stage{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto}
+
+  /* home */
+  .hi{font-size:13px;color:var(--muted);margin:0 2px 14px;line-height:1.5}
+  .mix{border:none;border-radius:16px;padding:16px;font-size:16px;font-weight:800;background:var(--brand);
+    color:#fff;cursor:pointer;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .mix:active{transform:scale(.98)}
+  .cats{display:flex;flex-direction:column;gap:10px}
+  .cat{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);
+    border-radius:15px;padding:14px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+  .cat:active{transform:scale(.99)}
+  .num{width:34px;height:34px;flex:none;border-radius:10px;background:var(--brand-soft);color:var(--brand);
+    display:grid;place-items:center;font-weight:800;font-size:14px}
+  .cat .body{flex:1;min-width:0}
+  .cat .t{font-weight:800;font-size:15px}
+  .cat .d{font-size:12px;color:var(--muted);margin-top:1px}
+  .cat .acc{font-size:11px;color:var(--muted);white-space:nowrap;font-weight:700}
+  .footer{text-align:center;margin-top:16px}
+  .reset-link{background:none;border:none;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;font-weight:600}
+
+  /* quiz */
+  .qtop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--ok));transition:width .3s}
+  .qmeta{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .passage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 15px;
+    font-size:14.5px;line-height:1.6;margin-bottom:14px;max-height:34vh;overflow:auto;-webkit-user-select:text;user-select:text}
+  .passage .bk{color:var(--brand);font-weight:800}
+  .tag{display:inline-block;font-size:11px;font-weight:800;color:var(--brand);background:var(--brand-soft);
+    padding:3px 9px;border-radius:99px;margin-bottom:10px}
+  .stem{font-size:16px;line-height:1.55;font-weight:600;margin-bottom:14px}
+  .stem .gap{color:var(--brand);font-weight:800}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{display:flex;gap:11px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);
+    border-radius:13px;padding:13px;cursor:pointer;font:inherit;color:inherit;text-align:left;line-height:1.45}
+  .opt:active{transform:scale(.995)}
+  .opt .ltr{width:24px;height:24px;flex:none;border-radius:7px;background:var(--brand-soft);color:var(--brand);
+    display:grid;place-items:center;font-weight:800;font-size:12px;margin-top:1px}
+  .opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.ok .ltr{background:var(--ok);color:#fff}
+  .opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.bad .ltr{background:var(--bad);color:#fff}
+  .opt.dim{opacity:.55}
+  .exp{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brand);
+    border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;color:var(--ink)}
+  .exp b{color:var(--brand)}
+  .next{margin-top:14px;border:none;border-radius:15px;padding:15px;font-size:16px;font-weight:800;
+    background:var(--brand);color:#fff;cursor:pointer;width:100%}
+  .next:active{transform:scale(.98)}
+
+  /* summary */
+  .done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+  .done .ring{font-size:52px}
+  .done h2{margin:0;font-size:26px;letter-spacing:-.4px}
+  .done .score{font-size:44px;font-weight:800;margin:6px 0}
+  .done .sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+  .done .btn{width:100%;max-width:340px;border:none;border-radius:15px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
+  .done .btn.primary{background:var(--brand);color:#fff}
+  .done .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);margin-top:10px}
+  @media (prefers-reduced-motion: reduce){.bar>i{transition:none}}
+
+  /* review list (Tekrar Listem) */
+  .mix.review{background:var(--brand-soft);color:var(--brand);border:1.5px solid var(--brand)}
+  .qtop .star{border:1px solid var(--line);background:var(--card);color:var(--muted);width:40px;height:32px;flex:none;
+    border-radius:10px;font-size:17px;cursor:pointer;display:grid;place-items:center;padding:0;line-height:1}
+  .qtop .star.on{color:#f59e0b;border-color:#f59e0b;background:var(--brand-soft)}
+  .qtop .star:active{transform:scale(.94)}
+  .rev-list{display:flex;flex-direction:column;gap:9px}
+  .rev-item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+    border-radius:13px;padding:11px 12px}
+  .rev-tx{flex:1;min-width:0}
+  .tag.sm{font-size:10px;padding:2px 7px;margin:0 0 4px}
+  .rev-stem{font-size:13.5px;line-height:1.4;color:var(--ink)}
+  .rev-del{border:none;background:var(--bad-soft);color:var(--bad);width:30px;height:30px;flex:none;border-radius:9px;
+    font-size:14px;font-weight:800;cursor:pointer}
+  .rev-del:active{transform:scale(.92)}
+  .rev-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+  .rev-empty .ring{font-size:48px;color:#f59e0b}
+  .rev-empty h2{margin:0;font-size:22px}
+  .rev-empty .btn{margin-top:12px;border:1px solid var(--line);background:transparent;color:var(--muted);
+    border-radius:14px;padding:13px 20px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<a href="./index.html" class="app-switch" aria-label="Uygulama menüsü">◂ Menü</a>
+<style>
+.app-switch{position:fixed;left:12px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#4f46e5;color:#fff;text-decoration:none;font:600 14px/1 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;padding:11px 15px;border-radius:999px;box-shadow:0 6px 18px rgba(79,70,229,.45);-webkit-tap-highlight-color:transparent}
+.app-switch:active{transform:scale(.95)}
+@media(prefers-color-scheme:dark){.app-switch{background:#6366f1;box-shadow:0 6px 18px rgba(0,0,0,.5)}}
+</style>
+
+<header>
+  <div class="brand">YDS İleri<small id="sub">İleri düzey · C1–C2 · çevrimdışı</small></div>
+  <button class="icon-btn" id="homeBtn" style="display:none">☰ Ana menü</button>
+</header>
+<main class="stage" id="stage"></main>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("./sw.js").catch(function(){}); });
+}
+</script>
+
+
+<script>
+"use strict";
+/* =========================================================================
+   VERİ  —  Tüm sorular ÖZGÜNDÜR (ÖSYM sorularının kopyası değildir).
+   simple kategori: [stem, [doğru, ...4 yanlış], açıklama]   (doğru = ilk şık; ekranda karışır)
+   cloze/reading: [ [parça, [ [alt-soru, [doğru,...], açıklama], ... ]], ... ]
+   irrelevant: [ [ [c1..c5], doğruIndex, açıklama ], ... ]
+   ========================================================================= */
+const DATA = {
+ "vocab": [
+  [
+   "The committee's report was so ---- that even experts struggled to interpret its conclusions.",
+   [
+    "opaque",
+    "lucid",
+    "concise",
+    "candid",
+    "succinct"
+   ],
+   "opaque = anlaşılması güç/muğlak; diğerleri 'açık/net' anlamında."
+  ],
+  [
+   "Her ---- remarks, though brief, revealed a deep understanding of the subject.",
+   [
+    "trenchant",
+    "trivial",
+    "tedious",
+    "tentative",
+    "tangential"
+   ],
+   "trenchant = keskin ve isabetli; çeldiriciler zıt/ilgisiz."
+  ],
+  [
+   "The negotiations collapsed because neither side was willing to ---- on core demands.",
+   [
+    "budge",
+    "dwell",
+    "embark",
+    "refrain",
+    "preside"
+   ],
+   "budge (on) = tavizde bulunmak/geri adım atmak."
+  ],
+  [
+   "The scientist was accused of ---- data to support a predetermined conclusion.",
+   [
+    "fabricating",
+    "corroborating",
+    "replicating",
+    "scrutinising",
+    "validating"
+   ],
+   "fabricate = uydurmak; diğerleri 'doğrulamak/incelemek'."
+  ],
+  [
+   "A ---- silence fell over the courtroom as the verdict was read.",
+   [
+    "portentous",
+    "frivolous",
+    "congenial",
+    "transient",
+    "nondescript"
+   ],
+   "portentous = uğursuz/ağır anlam yüklü."
+  ],
+  [
+   "The professor's argument, while elegant, ultimately proved ----.",
+   [
+    "untenable",
+    "irrefutable",
+    "cogent",
+    "robust",
+    "compelling"
+   ],
+   "untenable = savunulamaz; diğerleri 'sağlam/ikna edici'."
+  ],
+  [
+   "The regime maintained power by ---- any hint of dissent.",
+   [
+    "quashing",
+    "fostering",
+    "tolerating",
+    "nurturing",
+    "condoning"
+   ],
+   "quash = bastırmak/ezmek."
+  ],
+  [
+   "His ---- for detail made him an exceptional editor but a slow one.",
+   [
+    "fastidiousness",
+    "indifference",
+    "negligence",
+    "laxity",
+    "apathy"
+   ],
+   "fastidiousness = titizlik; diğerleri 'kayıtsızlık/ihmal'."
+  ],
+  [
+   "The two accounts were so ---- that reconciling them seemed impossible.",
+   [
+    "disparate",
+    "analogous",
+    "congruent",
+    "identical",
+    "commensurate"
+   ],
+   "disparate = birbirinden çok farklı."
+  ],
+  [
+   "The author's prose is admired for its ---- economy, conveying much in few words.",
+   [
+    "austere",
+    "verbose",
+    "florid",
+    "rambling",
+    "ornate"
+   ],
+   "austere = sade/yalın; diğerleri 'süslü/lafı uzatan'."
+  ],
+  [
+   "Critics dismissed the theory as a ---- attempt to explain away inconvenient evidence.",
+   [
+    "specious",
+    "rigorous",
+    "meticulous",
+    "sound",
+    "credible"
+   ],
+   "specious = görünüşte inandırıcı ama aslında yanıltıcı."
+  ],
+  [
+   "The diplomat's ---- tone did little to conceal his underlying hostility.",
+   [
+    "urbane",
+    "abrasive",
+    "brusque",
+    "curt",
+    "churlish"
+   ],
+   "urbane = kibar/incelikli; diğerleri 'kaba/ters'."
+  ],
+  [
+   "Years of drought had left the once-fertile plains utterly ----.",
+   [
+    "barren",
+    "verdant",
+    "lush",
+    "fecund",
+    "teeming"
+   ],
+   "barren = çorak/verimsiz; diğerleri 'bereketli'."
+  ],
+  [
+   "The manuscript's authorship remains a matter of ---- among scholars.",
+   [
+    "conjecture",
+    "certainty",
+    "consensus",
+    "proof",
+    "fact"
+   ],
+   "conjecture = tahmin/spekülasyon."
+  ],
+  [
+   "Rather than confront the issue, the board chose to ---- responsibility onto a subcommittee.",
+   [
+    "abdicate",
+    "assume",
+    "shoulder",
+    "undertake",
+    "embrace"
+   ],
+   "abdicate = (sorumluluğu) devredip kaçınmak."
+  ],
+  [
+   "The witness gave a ---- account, omitting nothing of significance.",
+   [
+    "scrupulous",
+    "cursory",
+    "perfunctory",
+    "haphazard",
+    "slipshod"
+   ],
+   "scrupulous = titiz/eksiksiz; diğerleri 'baştan savma'."
+  ],
+  [
+   "The policy was criticised for being ----: generous in principle but impossible to fund.",
+   [
+    "quixotic",
+    "pragmatic",
+    "prudent",
+    "feasible",
+    "viable"
+   ],
+   "quixotic = hayalperest/gerçekçilikten uzak."
+  ],
+  [
+   "A ---- reading of the poem reveals layers the casual reader would miss.",
+   [
+    "discerning",
+    "cursory",
+    "superficial",
+    "fleeting",
+    "careless"
+   ],
+   "discerning = keskin/anlayışlı; diğerleri 'yüzeysel'."
+  ],
+  [
+   "The company's ---- growth alarmed regulators, who feared a bubble.",
+   [
+    "meteoric",
+    "sluggish",
+    "stagnant",
+    "incremental",
+    "halting"
+   ],
+   "meteoric = göktaşı gibi hızlı; diğerleri 'yavaş/durgun'."
+  ],
+  [
+   "He spoke with such ---- that the audience was won over within minutes.",
+   [
+    "eloquence",
+    "hesitancy",
+    "reticence",
+    "incoherence",
+    "diffidence"
+   ],
+   "eloquence = etkili konuşma yeteneği."
+  ],
+  [
+   "The evidence, though circumstantial, was sufficient to ---- his involvement.",
+   [
+    "implicate",
+    "exonerate",
+    "absolve",
+    "acquit",
+    "vindicate"
+   ],
+   "implicate = suça bulaştırmak/işaret etmek; diğerleri 'aklamak'."
+  ],
+  [
+   "The reforms were introduced ---- , with little consultation and less warning.",
+   [
+    "peremptorily",
+    "gradually",
+    "tentatively",
+    "cautiously",
+    "deliberately"
+   ],
+   "peremptorily = tartışmaya yer bırakmadan/aniden buyurarak."
+  ],
+  [
+   "Her ---- optimism persisted even as the situation deteriorated.",
+   [
+    "indefatigable",
+    "fleeting",
+    "waning",
+    "faltering",
+    "tepid"
+   ],
+   "indefatigable = yorulmak bilmez/sarsılmaz."
+  ],
+  [
+   "The lecture was a ---- of half-remembered facts and unsupported claims.",
+   [
+    "hodgepodge",
+    "synthesis",
+    "distillation",
+    "compendium",
+    "treatise"
+   ],
+   "hodgepodge = derme çatma karışım."
+  ],
+  [
+   "The critic praised the film's refusal to ---- to sentimentality.",
+   [
+    "succumb",
+    "aspire",
+    "adhere",
+    "conform",
+    "resort"
+   ],
+   "succumb to = boyun eğmek/kapılmak."
+  ],
+  [
+   "The ---- nature of the disease made early diagnosis extremely difficult.",
+   [
+    "insidious",
+    "overt",
+    "conspicuous",
+    "blatant",
+    "manifest"
+   ],
+   "insidious = sinsi/belli etmeden ilerleyen."
+  ],
+  [
+   "The treaty was hailed as a ---- moment in the region's turbulent history.",
+   [
+    "watershed",
+    "fleeting",
+    "trivial",
+    "mundane",
+    "negligible"
+   ],
+   "watershed = dönüm noktası."
+  ],
+  [
+   "The minister's evasive answers only ---- public suspicion.",
+   [
+    "compounded",
+    "allayed",
+    "assuaged",
+    "dispelled",
+    "mitigated"
+   ],
+   "compound = (kötüyü) artırmak; diğerleri 'yatıştırmak'."
+  ],
+  [
+   "A truly ---- thinker questions even the assumptions others take for granted.",
+   [
+    "iconoclastic",
+    "conformist",
+    "orthodox",
+    "conventional",
+    "doctrinaire"
+   ],
+   "iconoclastic = yerleşik inançları sorgulayan/kırıcı."
+  ],
+  [
+   "The negotiations were conducted with a ---- that surprised the sceptics.",
+   [
+    "candour",
+    "duplicity",
+    "evasion",
+    "subterfuge",
+    "guile"
+   ],
+   "candour = açık sözlülük/dürüstlük; diğerleri 'hilekârlık'."
+  ],
+  [
+   "The general's ---- decision to retreat ultimately saved the army.",
+   [
+    "judicious",
+    "reckless",
+    "rash",
+    "impetuous",
+    "foolhardy"
+   ],
+   "judicious = akıllıca/sağduyulu; diğerleri 'düşüncesiz'."
+  ],
+  [
+   "The essay's central claim is ---- by a wealth of primary sources.",
+   [
+    "buttressed",
+    "undermined",
+    "refuted",
+    "contradicted",
+    "weakened"
+   ],
+   "buttress = desteklemek/pekiştirmek."
+  ],
+  [
+   "His ---- to compromise doomed the coalition from the start.",
+   [
+    "intransigence",
+    "flexibility",
+    "pliancy",
+    "adaptability",
+    "willingness"
+   ],
+   "intransigence = uzlaşmazlık/katılık."
+  ],
+  [
+   "The report was criticised for glossing over ---- flaws in the methodology.",
+   [
+    "egregious",
+    "negligible",
+    "trifling",
+    "minor",
+    "superficial"
+   ],
+   "egregious = son derece kötü/göze batan."
+  ],
+  [
+   "The novelist has a rare gift for ---- complex emotions in a single image.",
+   [
+    "encapsulating",
+    "obscuring",
+    "diluting",
+    "muddling",
+    "obfuscating"
+   ],
+   "encapsulate = özünü yakalamak/özetlemek; diğerleri 'bulanıklaştırmak'."
+  ],
+  [
+   "The audience grew ---- as the speaker droned on well past his allotted time.",
+   [
+    "restive",
+    "enthralled",
+    "captivated",
+    "spellbound",
+    "rapt"
+   ],
+   "restive = huzursuz/sabırsız; diğerleri 'büyülenmiş'."
+  ],
+  [
+   "The court ruled that the contract had been signed under ----.",
+   [
+    "duress",
+    "consent",
+    "accord",
+    "volition",
+    "assent"
+   ],
+   "duress = zorlama/baskı; diğerleri 'rıza'."
+  ],
+  [
+   "Her findings ---- decades of accepted wisdom in the field.",
+   [
+    "upended",
+    "reinforced",
+    "echoed",
+    "corroborated",
+    "affirmed"
+   ],
+   "upend = altüst etmek/çürütmek."
+  ],
+  [
+   "The prose is dense and ----, rewarding patience but punishing haste.",
+   [
+    "allusive",
+    "transparent",
+    "facile",
+    "accessible",
+    "straightforward"
+   ],
+   "allusive = imalarla dolu/dolaylı; diğerleri 'kolay anlaşılır'."
+  ],
+  [
+   "The auditors uncovered a ---- web of shell companies and offshore accounts.",
+   [
+    "labyrinthine",
+    "straightforward",
+    "transparent",
+    "rudimentary",
+    "elementary"
+   ],
+   "labyrinthine = labirent gibi karmaşık."
+  ],
+  [
+   "The critic's ---- praise was widely read as veiled contempt.",
+   [
+    "faint",
+    "effusive",
+    "fulsome",
+    "lavish",
+    "unstinting"
+   ],
+   "faint praise = isteksiz/soğuk övgü; diğerleri 'coşkulu'."
+  ],
+  [
+   "The committee sought to ---- the competing interests of all stakeholders.",
+   [
+    "reconcile",
+    "aggravate",
+    "inflame",
+    "polarise",
+    "entrench"
+   ],
+   "reconcile = uzlaştırmak; diğerleri 'kızıştırmak'."
+  ],
+  [
+   "The theory gained ---- despite a conspicuous lack of empirical support.",
+   [
+    "traction",
+    "obscurity",
+    "disrepute",
+    "notoriety",
+    "ignominy"
+   ],
+   "gain traction = tutmak/yaygınlaşmak."
+  ],
+  [
+   "His ---- manner concealed a fiercely competitive nature.",
+   [
+    "genial",
+    "hostile",
+    "truculent",
+    "belligerent",
+    "cantankerous"
+   ],
+   "genial = cana yakın; diğerleri 'kavgacı'."
+  ],
+  [
+   "The reforms amounted to little more than ---- tinkering with a broken system.",
+   [
+    "cosmetic",
+    "radical",
+    "sweeping",
+    "fundamental",
+    "wholesale"
+   ],
+   "cosmetic = göstermelik/yüzeysel; diğerleri 'köklü'."
+  ],
+  [
+   "The evidence was ---- enough to warrant a full investigation.",
+   [
+    "damning",
+    "exculpatory",
+    "innocuous",
+    "trivial",
+    "inconsequential"
+   ],
+   "damning = mahkûm edici/ağır; diğerleri 'zararsız'."
+  ],
+  [
+   "She approached the problem with a ---- that impressed her mentors.",
+   [
+    "tenacity",
+    "diffidence",
+    "lassitude",
+    "torpor",
+    "inertia"
+   ],
+   "tenacity = azim/kararlılık; diğerleri 'gevşeklik'."
+  ],
+  [
+   "The lecture ---- more questions than it answered.",
+   [
+    "begged",
+    "settled",
+    "resolved",
+    "dispelled",
+    "clarified"
+   ],
+   "beg (questions) = akla getirmek/doğurmak; diğerleri 'çözmek'."
+  ],
+  [
+   "The regime's propaganda sought to ---- the population into passive acceptance.",
+   [
+    "lull",
+    "provoke",
+    "galvanise",
+    "rouse",
+    "incite"
+   ],
+   "lull = uyuşturmak/oyalayıp yatıştırmak; diğerleri 'harekete geçirmek'."
+  ],
+  [
+   "The manuscript is ---- with errors that a careful editor would have caught.",
+   [
+    "riddled",
+    "devoid",
+    "bereft",
+    "free",
+    "cleansed"
+   ],
+   "riddled with = -le dolu (olumsuz); diğerleri 'yoksun'."
+  ],
+  [
+   "A ---- observer would have noticed the subtle shift in his expression.",
+   [
+    "keen",
+    "obtuse",
+    "inattentive",
+    "distracted",
+    "heedless"
+   ],
+   "keen = keskin/dikkatli; diğerleri 'dikkatsiz'."
+  ],
+  [
+   "The policy's unintended consequences soon ---- its modest benefits.",
+   [
+    "eclipsed",
+    "augmented",
+    "complemented",
+    "reinforced",
+    "magnified"
+   ],
+   "eclipse = gölgede bırakmak/aşmak; diğerleri 'güçlendirmek'."
+  ],
+  [
+   "The two theories are not contradictory but rather ----.",
+   [
+    "complementary",
+    "antithetical",
+    "incompatible",
+    "irreconcilable",
+    "discordant"
+   ],
+   "complementary = birbirini tamamlayan; diğerleri 'çelişen'."
+  ],
+  [
+   "His account of events grew increasingly ---- under cross-examination.",
+   [
+    "tenuous",
+    "robust",
+    "airtight",
+    "watertight",
+    "unassailable"
+   ],
+   "tenuous = zayıf/tutarsız; diğerleri 'sağlam'."
+  ],
+  [
+   "The charity was founded on the ---- belief that education can break cycles of poverty.",
+   [
+    "abiding",
+    "fleeting",
+    "wavering",
+    "transient",
+    "ephemeral"
+   ],
+   "abiding = kalıcı/sarsılmaz; diğerleri 'geçici'."
+  ],
+  [
+   "The committee found the applicant's credentials ---- and offered the post at once.",
+   [
+    "impeccable",
+    "dubious",
+    "questionable",
+    "spurious",
+    "suspect"
+   ],
+   "impeccable = kusursuz; diğerleri 'şüpheli'."
+  ],
+  [
+   "The novel offers a ---- portrait of a society in decline.",
+   [
+    "searing",
+    "flattering",
+    "rosy",
+    "idealised",
+    "sanitised"
+   ],
+   "searing = çarpıcı/acımasızca dürüst; diğerleri 'süslenmiş'."
+  ],
+  [
+   "The scientist urged ---- before drawing conclusions from a single study.",
+   [
+    "circumspection",
+    "recklessness",
+    "haste",
+    "impulsiveness",
+    "abandon"
+   ],
+   "circumspection = ihtiyat/temkin; diğerleri 'aceleci davranış'."
+  ],
+  [
+   "The dictator ruled through a combination of patronage and ----.",
+   [
+    "coercion",
+    "persuasion",
+    "consensus",
+    "conciliation",
+    "diplomacy"
+   ],
+   "coercion = zorlama/baskı; diğerleri 'ikna/uzlaşı'."
+  ],
+  [
+   "The argument, once ----, now seems almost self-evident.",
+   [
+    "heretical",
+    "commonplace",
+    "banal",
+    "trite",
+    "hackneyed"
+   ],
+   "heretical = aykırı/sapkınca sayılan; diğerleri 'sıradan'."
+  ],
+  [
+   "The firm's ---- expansion left it dangerously overextended.",
+   [
+    "headlong",
+    "measured",
+    "cautious",
+    "prudent",
+    "calculated"
+   ],
+   "headlong = pervasız/aceleci; diğerleri 'ölçülü'."
+  ],
+  [
+   "The report's conclusions are ---- by its narrow sample size.",
+   [
+    "vitiated",
+    "strengthened",
+    "validated",
+    "bolstered",
+    "reinforced"
+   ],
+   "vitiate = geçersiz/kusurlu kılmak; diğerleri 'güçlendirmek'."
+  ],
+  [
+   "Her ---- wit made her a formidable opponent in debate.",
+   [
+    "mordant",
+    "dull",
+    "blunt",
+    "insipid",
+    "vapid"
+   ],
+   "mordant = iğneleyici/keskin; diğerleri 'donuk'."
+  ],
+  [
+   "The proposal was ---- from the outset, lacking both funding and support.",
+   [
+    "moribund",
+    "thriving",
+    "flourishing",
+    "burgeoning",
+    "robust"
+   ],
+   "moribund = can çekişen/ölmek üzere; diğerleri 'gelişen'."
+  ],
+  [
+   "The historian is careful to distinguish fact from ----.",
+   [
+    "hearsay",
+    "testimony",
+    "documentation",
+    "evidence",
+    "record"
+   ],
+   "hearsay = söylenti/kulaktan dolma; diğerleri 'kanıt'."
+  ],
+  [
+   "The committee's ---- endorsement fell short of the wholehearted backing he had hoped for.",
+   [
+    "lukewarm",
+    "fervent",
+    "ardent",
+    "zealous",
+    "emphatic"
+   ],
+   "lukewarm = ılımlı/isteksiz; diğerleri 'coşkulu'."
+  ],
+  [
+   "The paper makes a ---- case for rethinking the entire framework.",
+   [
+    "persuasive",
+    "flimsy",
+    "tenuous",
+    "feeble",
+    "spurious"
+   ],
+   "persuasive = ikna edici; diğerleri 'zayıf'."
+  ],
+  [
+   "The town's ---- charm has been all but erased by careless development.",
+   [
+    "bucolic",
+    "industrial",
+    "congested",
+    "urbane",
+    "metropolitan"
+   ],
+   "bucolic = kırsal/pastoral; diğerleri 'kentsel'."
+  ],
+  [
+   "The minister was forced to ---- his earlier statement after a public outcry.",
+   [
+    "retract",
+    "reiterate",
+    "affirm",
+    "uphold",
+    "reassert"
+   ],
+   "retract = geri almak; diğerleri 'yinelemek'."
+  ],
+  [
+   "A ---- of experts was convened to advise the government.",
+   [
+    "panel",
+    "dearth",
+    "paucity",
+    "scarcity",
+    "smattering"
+   ],
+   "panel = kurul; diğerleri 'azlık/kıtlık'."
+  ],
+  [
+   "The evidence for the claim is, at best, ----.",
+   [
+    "scant",
+    "abundant",
+    "copious",
+    "plentiful",
+    "ample"
+   ],
+   "scant = kıt/yetersiz; diğerleri 'bol'."
+  ],
+  [
+   "The author's tone is ----, never quite committing to a position.",
+   [
+    "equivocal",
+    "categorical",
+    "unequivocal",
+    "emphatic",
+    "decisive"
+   ],
+   "equivocal = belirsiz/kaçamaklı; diğerleri 'kesin'."
+  ],
+  [
+   "The reforms were ---- , touching every corner of the institution.",
+   [
+    "far-reaching",
+    "piecemeal",
+    "cursory",
+    "token",
+    "perfunctory"
+   ],
+   "far-reaching = kapsamlı/geniş etkili; diğerleri 'sınırlı'."
+  ],
+  [
+   "His ---- to the cause never wavered, even in the darkest times.",
+   [
+    "fidelity",
+    "indifference",
+    "aversion",
+    "antipathy",
+    "apathy"
+   ],
+   "fidelity = bağlılık/sadakat; diğerleri 'ilgisizlik'."
+  ],
+  [
+   "The lecture was mercifully ----, sparing the audience further tedium.",
+   [
+    "curtailed",
+    "protracted",
+    "prolonged",
+    "extended",
+    "drawn-out"
+   ],
+   "curtail = kısaltmak; diğerleri 'uzatmak'."
+  ],
+  [
+   "The two rivals maintained an ---- peace that could shatter at any moment.",
+   [
+    "uneasy",
+    "enduring",
+    "lasting",
+    "durable",
+    "abiding"
+   ],
+   "uneasy = tedirgin/kırılgan; diğerleri 'kalıcı'."
+  ],
+  [
+   "The scientist's ---- refusal to speculate frustrated the journalists.",
+   [
+    "steadfast",
+    "fickle",
+    "capricious",
+    "wavering",
+    "vacillating"
+   ],
+   "steadfast = kararlı/sarsılmaz; diğerleri 'kararsız'."
+  ],
+  [
+   "The economy showed ---- signs of recovery after years of stagnation.",
+   [
+    "tentative",
+    "robust",
+    "unmistakable",
+    "emphatic",
+    "resounding"
+   ],
+   "tentative = çekingen/belli belirsiz; diğerleri 'güçlü/net'."
+  ],
+  [
+   "The critic accused the director of ---- to popular taste at the expense of art.",
+   [
+    "pandering",
+    "aspiring",
+    "adhering",
+    "objecting",
+    "appealing"
+   ],
+   "pander to = ucuz yoldan hoşuna gitmeye çalışmak."
+  ],
+  [
+   "The document is an invaluable ---- of everyday life in the medieval town.",
+   [
+    "chronicle",
+    "forgery",
+    "fabrication",
+    "distortion",
+    "travesty"
+   ],
+   "chronicle = kayıt/tarihçe; diğerleri 'sahte/çarpıtma'."
+  ]
+ ],
+ "grammar": [
+  [
+   "---- the warnings issued weeks earlier, the authorities remained wholly unprepared.",
+   [
+    "Notwithstanding",
+    "Whereas",
+    "Insofar as",
+    "Provided",
+    "Lest"
+   ],
+   "Notwithstanding + isim = -e rağmen."
+  ],
+  [
+   "Not only ---- the funding cut, but the remaining staff were also reassigned.",
+   [
+    "was the project denied",
+    "the project was denied",
+    "did the project deny",
+    "the project denied",
+    "was denied the project"
+   ],
+   "Not only + devrik (be): was the project denied."
+  ],
+  [
+   "Seldom ---- a discovery so profoundly altered our understanding of the cosmos.",
+   [
+    "has",
+    "had",
+    "have",
+    "did",
+    "does"
+   ],
+   "Seldom + present perfect (has ... altered) devrik."
+  ],
+  [
+   "Had the vaccine ---- a year earlier, countless lives might have been saved.",
+   [
+    "been developed",
+    "developed",
+    "been developing",
+    "being developed",
+    "to develop"
+   ],
+   "3. tip koşul devriği + edilgen: Had ... been developed."
+  ],
+  [
+   "It was precisely ---- the committee had feared that came to pass.",
+   [
+    "what",
+    "which",
+    "that",
+    "whom",
+    "whose"
+   ],
+   "It was ... what ... = tam da korktukları şey (isim cümlesi)."
+  ],
+  [
+   "---- more carefully, the experiment might have yielded usable results.",
+   [
+    "Conducted",
+    "Conducting",
+    "Having conducted",
+    "To conduct",
+    "Being conduct"
+   ],
+   "Edilgen ortaç: Conducted (=If it had been conducted)."
+  ],
+  [
+   "The minister spoke as though the crisis ---- already been resolved.",
+   [
+    "had",
+    "has",
+    "have",
+    "having",
+    "would"
+   ],
+   "as though + past perfect (had ... been) gerçek dışı geçmiş."
+  ],
+  [
+   "So ---- was the evidence that the jury deliberated for mere minutes.",
+   [
+    "compelling",
+    "compellingly",
+    "compel",
+    "compelled",
+    "compels"
+   ],
+   "So + adjective + devrik + that."
+  ],
+  [
+   "The report, ---- findings remain classified, was submitted last spring.",
+   [
+    "whose",
+    "which",
+    "that",
+    "of which the",
+    "whom"
+   ],
+   "whose findings = bulguları (iyelik ilgi zamiri)."
+  ],
+  [
+   "Little ---- the founders anticipate the scale of what they had set in motion.",
+   [
+    "did",
+    "had",
+    "have",
+    "were",
+    "would"
+   ],
+   "Little + devrik (did ... anticipate)."
+  ],
+  [
+   "Were it not for a series of improbable coincidences, the plot ---- undetected.",
+   [
+    "would have gone",
+    "would go",
+    "had gone",
+    "will go",
+    "went"
+   ],
+   "Were it not for + would have gone (karışık/3. tip)."
+  ],
+  [
+   "The delegates agreed that the resolution ---- adopted without further delay.",
+   [
+    "be",
+    "was",
+    "is",
+    "would be",
+    "had been"
+   ],
+   "agree that + subjunctive (be adopted)."
+  ],
+  [
+   "No sooner ---- the ceasefire announced than sporadic fighting resumed.",
+   [
+    "had been",
+    "was",
+    "has been",
+    "had",
+    "were"
+   ],
+   "No sooner + devrik + past perfect passive: had ... been announced → burada 'had been' uygun."
+  ],
+  [
+   "---- though the theory may appear, it withstands rigorous scrutiny.",
+   [
+    "Implausible",
+    "However implausible",
+    "As implausible",
+    "Implausibly",
+    "Though implausible"
+   ],
+   "Adjective + though = ...-e rağmen (Implausible though it may appear)."
+  ],
+  [
+   "The scandal, ---- of which forced the CEO to resign, is still under investigation.",
+   [
+    "the revelation",
+    "revelation",
+    "which revelation",
+    "that the revelation",
+    "whose revelation"
+   ],
+   "'the revelation of which' = ifşası; boşluk 'the revelation'."
+  ],
+  [
+   "Only by ---- the underlying assumptions can we hope to resolve the paradox.",
+   [
+    "questioning",
+    "question",
+    "to question",
+    "questioned",
+    "having question"
+   ],
+   "Only by + V-ing + devrik."
+  ],
+  [
+   "The manuscript appears ---- copied by several hands over many years.",
+   [
+    "to have been",
+    "to be",
+    "having been",
+    "being",
+    "to been"
+   ],
+   "appear to have been V3 (geçmiş edilgen)."
+  ],
+  [
+   "Such was the outcry ---- the legislation was withdrawn within days.",
+   [
+    "that",
+    "so",
+    "which",
+    "as",
+    "when"
+   ],
+   "Such + noun + devrik + that."
+  ],
+  [
+   "---- exhausted, the climbers pressed on toward the summit.",
+   [
+    "Although",
+    "Despite",
+    "However",
+    "Whereas",
+    "Because"
+   ],
+   "Although (+ being) exhausted = yorgun olmalarına rağmen."
+  ],
+  [
+   "The findings, if ----, would overturn a century of orthodoxy.",
+   [
+    "substantiated",
+    "substantiating",
+    "to substantiate",
+    "substantiate",
+    "having substantiated"
+   ],
+   "if substantiated = kanıtlanırsa (edilgen ortaç)."
+  ],
+  [
+   "Rarely ---- a public figure admit error so openly.",
+   [
+    "does one see",
+    "one sees",
+    "one does see",
+    "sees one",
+    "do one see"
+   ],
+   "Rarely + devrik: does one see."
+  ],
+  [
+   "The professor insisted that no student ---- exempt from the requirement.",
+   [
+    "be",
+    "is",
+    "was",
+    "would be",
+    "being"
+   ],
+   "insist that + subjunctive (be exempt)."
+  ],
+  [
+   "It is high time the international community ---- decisively.",
+   [
+    "acted",
+    "acts",
+    "act",
+    "has acted",
+    "will act"
+   ],
+   "It is high time + past (acted)."
+  ],
+  [
+   "---- the treaty been ratified, the war might have been averted.",
+   [
+    "Had",
+    "If",
+    "Would",
+    "Should",
+    "Were"
+   ],
+   "3. tip koşul devriği: Had the treaty been ratified."
+  ],
+  [
+   "The witness, ---- testimony proved decisive, later recanted.",
+   [
+    "whose",
+    "who's",
+    "which",
+    "that",
+    "whom"
+   ],
+   "whose testimony = tanıklığı."
+  ],
+  [
+   "Scarcely ---- the lecture begun when the fire alarm sounded.",
+   [
+    "had",
+    "has",
+    "was",
+    "did",
+    "were"
+   ],
+   "Scarcely + devrik + past perfect: had ... begun."
+  ],
+  [
+   "The data, ---- collected over a decade, reveal a troubling trend.",
+   [
+    "painstakingly",
+    "painstaking",
+    "pains-taking",
+    "with painstaking",
+    "painstakingness"
+   ],
+   "Zarf: painstakingly (collected)."
+  ],
+  [
+   "Only when the results ---- replicated will the theory gain acceptance.",
+   [
+    "have been",
+    "are being",
+    "were",
+    "had been",
+    "will be"
+   ],
+   "Only when + present perfect passive (have been) → ana cümlede gelecek."
+  ],
+  [
+   "The novel is remarkable for ---- so much in so few pages.",
+   [
+    "conveying",
+    "conveyed",
+    "to convey",
+    "convey",
+    "having convey"
+   ],
+   "for + V-ing (conveying)."
+  ],
+  [
+   "Under no circumstances ---- the specimens be exposed to sunlight.",
+   [
+    "should",
+    "they should",
+    "must they not",
+    "it should",
+    "should not"
+   ],
+   "Under no circumstances + devrik: should the specimens be exposed."
+  ],
+  [
+   "The critic argued that, ---- flawed, the film remained a landmark.",
+   [
+    "for all its being",
+    "despite of being",
+    "although being",
+    "in spite being",
+    "however it is"
+   ],
+   "'for all its being flawed' = kusurlarına rağmen."
+  ],
+  [
+   "What the report failed to acknowledge ---- the human cost of the policy.",
+   [
+    "was",
+    "were",
+    "being",
+    "are",
+    "have been"
+   ],
+   "What-clause özne tekil → was."
+  ],
+  [
+   "The evidence is ---- as to permit only one conclusion.",
+   [
+    "so overwhelming",
+    "such overwhelming",
+    "too overwhelming",
+    "overwhelming enough",
+    "as overwhelming"
+   ],
+   "so + adj + as to = ...-ecek kadar."
+  ],
+  [
+   "The committee recommended that the proposal ---- to a full vote.",
+   [
+    "be put",
+    "is put",
+    "was put",
+    "would be put",
+    "puts"
+   ],
+   "recommend that + subjunctive (be put)."
+  ],
+  [
+   "---- had the applause died down when the second movement began.",
+   [
+    "Hardly",
+    "No sooner",
+    "Scarcely then",
+    "Rarely",
+    "Seldom that"
+   ],
+   "Hardly ... when yapısı; devrik: Hardly had the applause died down when."
+  ],
+  [
+   "The theory, ---- elegant, ultimately failed to account for the anomalies.",
+   [
+    "for all its being",
+    "howsoever it is",
+    "despite being it",
+    "although is",
+    "however being"
+   ],
+   "'for all its being elegant' = zarafetine rağmen."
+  ],
+  [
+   "The professor would sooner resign ---- compromise her principles.",
+   [
+    "than",
+    "then",
+    "rather than to",
+    "that",
+    "as"
+   ],
+   "would sooner A than B."
+  ],
+  [
+   "It was not until the archives ---- that the truth emerged.",
+   [
+    "were opened",
+    "opened",
+    "had opened",
+    "open",
+    "were opening"
+   ],
+   "It was not until ... that; edilgen: were opened."
+  ],
+  [
+   "The manuscript is thought ---- during the sacking of the city.",
+   [
+    "to have been lost",
+    "to be lost",
+    "having lost",
+    "to lose",
+    "to been lost"
+   ],
+   "be thought to have been V3."
+  ],
+  [
+   "---- as it was unexpected, the announcement caused widespread confusion.",
+   [
+    "Sudden",
+    "As sudden",
+    "However sudden",
+    "Suddenly",
+    "So sudden"
+   ],
+   "Adjective + as it was = ...-diği kadar/-e rağmen: 'Sudden as it was'."
+  ],
+  [
+   "Never before ---- the nation faced a threat of such magnitude.",
+   [
+    "had",
+    "has",
+    "have",
+    "did",
+    "was"
+   ],
+   "Never before + past perfect devrik: had the nation faced."
+  ],
+  [
+   "The board resolved that the funds ---- allocated to research alone.",
+   [
+    "be",
+    "are",
+    "were",
+    "would be",
+    "being"
+   ],
+   "resolve that + subjunctive (be allocated)."
+  ],
+  [
+   "The letter, ---- to the wrong address, arrived weeks late.",
+   [
+    "having been sent",
+    "sending",
+    "to send",
+    "being send",
+    "having sent"
+   ],
+   "having been sent (edilgen mükemmel ortaç)."
+  ],
+  [
+   "So deftly ---- the negotiations that both sides claimed victory.",
+   [
+    "did she handle",
+    "she handled",
+    "she did handle",
+    "handled she",
+    "had she handle"
+   ],
+   "So + adverb + devrik: did she handle."
+  ],
+  [
+   "The court held that the defendant ---- have foreseen the consequences.",
+   [
+    "ought to",
+    "should to",
+    "must to",
+    "had to have",
+    "need to"
+   ],
+   "ought to have + V3 = -meliydi."
+  ],
+  [
+   "---- the extent of the damage assessed can reconstruction begin.",
+   [
+    "Only once is",
+    "Only once has",
+    "Not until is",
+    "Only once",
+    "No sooner is"
+   ],
+   "'Only once ... is ... assessed' cleft-benzeri devrik; en uygun: 'Only once' + devrik."
+  ],
+  [
+   "The article takes for granted ---- readers are already familiar with the debate.",
+   [
+    "that",
+    "what",
+    "which",
+    "whether",
+    "how"
+   ],
+   "take for granted that = varsaymak."
+  ],
+  [
+   "Every one of the proposed amendments ---- rejected in turn.",
+   [
+    "was",
+    "were",
+    "have been",
+    "are",
+    "being"
+   ],
+   "Every one of + tekil → was."
+  ],
+  [
+   "The more entrenched the belief, ---- it becomes to dislodge.",
+   [
+    "the harder",
+    "harder",
+    "the hardest",
+    "much harder",
+    "as harder"
+   ],
+   "the + comparative ... the + comparative."
+  ],
+  [
+   "He conducted himself with a composure ---- belied his inexperience.",
+   [
+    "that",
+    "what",
+    "who",
+    "whose",
+    "where"
+   ],
+   "a composure that belied = deneyimsizliğini örten."
+  ],
+  [
+   "---- to secure funding, the researchers abandoned the project.",
+   [
+    "Having failed",
+    "Failing",
+    "To fail",
+    "Failed",
+    "Being failed"
+   ],
+   "Having failed (mükemmel ortaç, önce gerçekleşen)."
+  ],
+  [
+   "The report is at pains ---- that no single factor is to blame.",
+   [
+    "to stress",
+    "stressing",
+    "stress",
+    "stressed",
+    "to stressing"
+   ],
+   "be at pains to + V (özenle vurgulamak)."
+  ],
+  [
+   "Nowhere ---- this tension more apparent than in the closing chapter.",
+   [
+    "is",
+    "it is",
+    "does it",
+    "has",
+    "was it"
+   ],
+   "Nowhere + devrik: is this tension more apparent."
+  ],
+  [
+   "The verdict hinged on ---- the defendant had acted in self-defence.",
+   [
+    "whether",
+    "if that",
+    "that whether",
+    "what",
+    "which"
+   ],
+   "hinge on whether = -ip -mediğine bağlı."
+  ],
+  [
+   "Great ---- his reluctance, he agreed to testify.",
+   [
+    "as was",
+    "though was",
+    "as it was",
+    "however was",
+    "so was"
+   ],
+   "'Great as was his reluctance' = isteksizliği ne kadar büyük olsa da."
+  ],
+  [
+   "The theory presupposes ---- observers agree on what counts as evidence.",
+   [
+    "that all",
+    "all that",
+    "what all",
+    "which all",
+    "that which all"
+   ],
+   "presuppose that = önceden varsaymak."
+  ],
+  [
+   "Barely ---- the ink dried on the agreement before it was violated.",
+   [
+    "had",
+    "has",
+    "was",
+    "did",
+    "were"
+   ],
+   "Barely + past perfect devrik: had the ink dried."
+  ],
+  [
+   "The novel resists ----, refusing every conventional resolution.",
+   [
+    "being categorised",
+    "to categorise",
+    "categorise",
+    "to be categorising",
+    "categorised"
+   ],
+   "resist + V-ing (being categorised)."
+  ],
+  [
+   "It is imperative that every precaution ---- taken before the trial begins.",
+   [
+    "be",
+    "is",
+    "was",
+    "would be",
+    "being"
+   ],
+   "imperative that + subjunctive (be taken)."
+  ],
+  [
+   "The professor, ---- reputation preceded him, proved surprisingly approachable.",
+   [
+    "whose",
+    "who's",
+    "which",
+    "that",
+    "of whom"
+   ],
+   "whose reputation = itibarı."
+  ],
+  [
+   "---- the risks, the expedition proceeded as planned.",
+   [
+    "For all",
+    "Despite of",
+    "Although",
+    "Because of",
+    "Owing"
+   ],
+   "For all the risks = tüm risklere rağmen."
+  ],
+  [
+   "The committee could ---- have chosen a worse moment to announce the cuts.",
+   [
+    "hardly",
+    "almost",
+    "nearly",
+    "rather",
+    "barely not"
+   ],
+   "could hardly have = neredeyse daha kötüsü olamazdı."
+  ],
+  [
+   "The essay concludes, ---- unconvincingly, that reform is inevitable.",
+   [
+    "albeit",
+    "although",
+    "despite",
+    "whereas",
+    "however"
+   ],
+   "albeit = her ne kadar ...-se de (kısa)."
+  ],
+  [
+   "Rarely does one encounter prose ---- both rigorous and lyrical.",
+   [
+    "at once",
+    "at all",
+    "at large",
+    "in once",
+    "by once"
+   ],
+   "at once = aynı anda/hem ... hem."
+  ],
+  [
+   "The findings, ---- preliminary, have already attracted intense scrutiny.",
+   [
+    "though",
+    "despite",
+    "however",
+    "whereas",
+    "unless"
+   ],
+   "though preliminary = ön niteliğinde olsa da."
+  ],
+  [
+   "He is not so much a scholar ---- a gifted popularizer.",
+   [
+    "as",
+    "than",
+    "but",
+    "like",
+    "that"
+   ],
+   "not so much A as B yapısı."
+  ],
+  [
+   "The proposal was defeated, ---- to the surprise of no one.",
+   [
+    "much",
+    "very",
+    "too",
+    "so",
+    "far"
+   ],
+   "much to the surprise of = büyük ...-a."
+  ],
+  [
+   "---- his objections been heeded, the disaster could have been prevented.",
+   [
+    "Had",
+    "If",
+    "Should",
+    "Were",
+    "Would"
+   ],
+   "Had his objections been heeded (3. tip devrik)."
+  ],
+  [
+   "The lecture assumes a familiarity with the sources ---- few undergraduates possess.",
+   [
+    "that",
+    "what",
+    "whom",
+    "whose",
+    "where"
+   ],
+   "a familiarity that few possess."
+  ],
+  [
+   "What matters is not the intention ---- the outcome.",
+   [
+    "but",
+    "and",
+    "or",
+    "than",
+    "nor"
+   ],
+   "not A but B."
+  ],
+  [
+   "So intricate was the design ---- it took years to execute.",
+   [
+    "that",
+    "so",
+    "which",
+    "as",
+    "when"
+   ],
+   "So + adj + devrik + that."
+  ]
+ ],
+ "cloze": [
+  [
+   "The distinction between weather and climate is frequently (1), yet it is fundamental. Weather refers to the atmospheric conditions of a particular moment; climate describes the patterns that (2) over decades. A single frigid winter, therefore, tells us little about long-term warming, just as one hot afternoon (3) nothing about the season as a whole. Critics of climate science sometimes (4) this confusion, pointing to a cold spell as though it (5) the broader trend. Such reasoning mistakes a fluctuation for a pattern.",
+   [
+    [
+     "1",
+     [
+      "blurred",
+      "clarified",
+      "sharpened",
+      "respected",
+      "observed"
+     ],
+     "blur = bulanıklaştırmak/karıştırmak; ayrım sıkça karıştırılır."
+    ],
+    [
+     "2",
+     [
+      "prevail",
+      "vanish",
+      "fluctuate",
+      "collapse",
+      "reverse"
+     ],
+     "prevail = hüküm sürmek/baskın olmak; onyıllar boyu süregelen örüntüler."
+    ],
+    [
+     "3",
+     [
+      "establishes",
+      "proves",
+      "predicts",
+      "guarantees",
+      "confirms"
+     ],
+     "tells us little / establishes nothing = hiçbir şey ortaya koymaz."
+    ],
+    [
+     "4",
+     [
+      "exploit",
+      "resolve",
+      "concede",
+      "expose",
+      "clarify"
+     ],
+     "exploit = (kafa karışıklığını) istismar etmek/kullanmak."
+    ],
+    [
+     "5",
+     [
+      "refuted",
+      "supported",
+      "echoed",
+      "confirmed",
+      "reflected"
+     ],
+     "refute = çürütmek; soğuk hava sanki genel eğilimi çürütüyormuş gibi."
+    ]
+   ]
+  ],
+  [
+   "For much of the twentieth century, economists treated the human decision-maker as coldly rational. Recent work in behavioural science has (1) that assumption. People, it turns out, are systematically swayed by how a choice is (2): the same option can seem attractive or alarming depending on the wording. Nor are we (3) to the influence of what others around us do. These insights do not imply that humans are hopelessly irrational; rather, they suggest that our departures from rationality are themselves (4). Understanding them allows policymakers to design environments that gently (5) better choices without restricting freedom.",
+   [
+    [
+     "1",
+     [
+      "overturned",
+      "reinforced",
+      "confirmed",
+      "validated",
+      "echoed"
+     ],
+     "overturn = altüst etmek; varsayımı çürüttü."
+    ],
+    [
+     "2",
+     [
+      "framed",
+      "ignored",
+      "priced",
+      "delayed",
+      "recorded"
+     ],
+     "frame = çerçevelemek/sunmak; seçeneğin sunuluş biçimi."
+    ],
+    [
+     "3",
+     [
+      "immune",
+      "subject",
+      "prone",
+      "vulnerable",
+      "exposed"
+     ],
+     "immune to = -e bağışık; başkalarının etkisine bağışık değiliz."
+    ],
+    [
+     "4",
+     [
+      "predictable",
+      "random",
+      "arbitrary",
+      "chaotic",
+      "erratic"
+     ],
+     "predictable = öngörülebilir; sapmalar bile düzenli."
+    ],
+    [
+     "5",
+     [
+      "encourage",
+      "compel",
+      "forbid",
+      "prevent",
+      "force"
+     ],
+     "encourage = teşvik etmek; özgürlüğü kısmadan nazikçe yönlendirmek."
+    ]
+   ]
+  ],
+  [
+   "The manuscript's authenticity had long been taken for granted. It was only when a young archivist noticed a subtle (1) in the handwriting that doubts began to surface. Closer examination revealed anachronisms that no genuine document of the period could have (2). The ink, moreover, contained a pigment not manufactured until centuries later — a detail impossible to (3). Faced with such evidence, even the scholars who had staked their reputations on the text were forced to (4) that it was an elaborate forgery. The episode stands as a sobering (5) of how easily consensus can rest on unexamined assumptions.",
+   [
+    [
+     "1",
+     [
+      "discrepancy",
+      "harmony",
+      "consistency",
+      "uniformity",
+      "regularity"
+     ],
+     "discrepancy = tutarsızlık/uyumsuzluk."
+    ],
+    [
+     "2",
+     [
+      "contained",
+      "avoided",
+      "survived",
+      "escaped",
+      "lacked"
+     ],
+     "contained = içermek; dönemin gerçek belgesinin içeremeyeceği çağdışılıklar."
+    ],
+    [
+     "3",
+     [
+      "overlook",
+      "notice",
+      "preserve",
+      "record",
+      "invent"
+     ],
+     "overlook = gözden kaçırmak; göz ardı edilmesi imkânsız ayrıntı."
+    ],
+    [
+     "4",
+     [
+      "concede",
+      "insist",
+      "pretend",
+      "maintain",
+      "assert"
+     ],
+     "concede = kabul etmek (istemeyerek); sahte olduğunu kabullenmek zorunda kaldılar."
+    ],
+    [
+     "5",
+     [
+      "reminder",
+      "celebration",
+      "denial",
+      "concealment",
+      "rejection"
+     ],
+     "reminder = hatırlatıcı; uzlaşının ne kadar kolay sarsılabileceğinin ibretlik hatırlatıcısı."
+    ]
+   ]
+  ],
+  [
+   "Urban planners increasingly speak of 'walkability' as a measure of a neighbourhood's health. A walkable district is one where daily needs lie within (1) reach, reducing dependence on the car. The benefits are considerable: less pollution, more incidental exercise, and a livelier street life. Yet walkability cannot be (2) onto a city overnight. It emerges from a dense weave of shops, homes and public spaces that took generations to (3). Where postwar suburbs separated these functions by design, retrofitting them for pedestrians has proved both costly and (4). Still, the effort seems worthwhile, for a city built around people rather than traffic tends to be, by almost every measure, more (5).",
+   [
+    [
+     "1",
+     [
+      "walking",
+      "driving",
+      "flying",
+      "distant",
+      "remote"
+     ],
+     "walking distance = yürüme mesafesi."
+    ],
+    [
+     "2",
+     [
+      "imposed",
+      "built",
+      "designed",
+      "planned",
+      "drawn"
+     ],
+     "impose onto = bir gecede dayatılamaz."
+    ],
+    [
+     "3",
+     [
+      "evolve",
+      "vanish",
+      "collapse",
+      "stagnate",
+      "decline"
+     ],
+     "evolve = zamanla oluşmak; kuşaklar boyu gelişen doku."
+    ],
+    [
+     "4",
+     [
+      "slow",
+      "instant",
+      "effortless",
+      "simple",
+      "swift"
+     ],
+     "slow = yavaş; yayalaştırma hem masraflı hem yavaş."
+    ],
+    [
+     "5",
+     [
+      "desirable",
+      "hazardous",
+      "congested",
+      "polluted",
+      "isolated"
+     ],
+     "desirable = arzu edilir/yaşanası; insan merkezli kent daha yaşanası."
+    ]
+   ]
+  ],
+  [
+   "The idea that a species evolves 'in order to' survive is a persistent (1). Evolution has no goals and no foresight; it cannot aim at anything. What actually happens is that random variations arise, and those that happen to (2) reproduction become more common over generations. A giraffe's long neck was not designed to reach high leaves; rather, ancestors with slightly longer necks (3) marginally more offspring, and the trait accumulated. To speak of purpose is a convenient shorthand, but taken (4), it distorts the mechanism entirely. Natural selection is not a craftsman working toward a plan; it is a filter that (5) whatever fails to reproduce.",
+   [
+    [
+     "1",
+     [
+      "misconception",
+      "truth",
+      "certainty",
+      "fact",
+      "principle"
+     ],
+     "misconception = yanılgı; 'hayatta kalmak için evrimleşir' fikri kalıcı bir yanılgı."
+    ],
+    [
+     "2",
+     [
+      "aid",
+      "hinder",
+      "prevent",
+      "block",
+      "delay"
+     ],
+     "aid = yardım etmek; üremeye yardımcı olan varyasyonlar yaygınlaşır."
+    ],
+    [
+     "3",
+     [
+      "left",
+      "lost",
+      "denied",
+      "refused",
+      "avoided"
+     ],
+     "left offspring = döl bıraktı; biraz daha çok döl bıraktı."
+    ],
+    [
+     "4",
+     [
+      "literally",
+      "loosely",
+      "casually",
+      "broadly",
+      "vaguely"
+     ],
+     "literally = kelimesi kelimesine; harfiyen alınınca mekanizmayı çarpıtır."
+    ],
+    [
+     "5",
+     [
+      "eliminates",
+      "rewards",
+      "designs",
+      "favours",
+      "preserves"
+     ],
+     "eliminate = elemek; üreyemeyeni eleyen bir filtre."
+    ]
+   ]
+  ],
+  [
+   "Scientific journals were founded on the premise that published results could be trusted because they had been (1) by independent experts. In recent years, however, a troubling number of findings have failed to (2) when other laboratories attempted them. This 'replication crisis' has several roots. Journals have long preferred striking, positive results, quietly (3) the unglamorous studies that find nothing. Researchers, under pressure to publish, may unconsciously (4) their analyses toward significance. None of this implies deliberate fraud; the incentives themselves are (5). Reforming them, rather than blaming individuals, is where the real solution lies.",
+   [
+    [
+     "1",
+     [
+      "vetted",
+      "ignored",
+      "concealed",
+      "fabricated",
+      "rejected"
+     ],
+     "vet = titizce incelemek/denetlemek; bağımsız uzmanlarca denetlenmiş."
+    ],
+    [
+     "2",
+     [
+      "replicate",
+      "publish",
+      "vanish",
+      "emerge",
+      "expand"
+     ],
+     "replicate = yeniden üretmek; başka laboratuvarlarda tekrarlanamadı."
+    ],
+    [
+     "3",
+     [
+      "shunning",
+      "promoting",
+      "rewarding",
+      "celebrating",
+      "featuring"
+     ],
+     "shun = dışlamak; sonuç bulmayan çalışmaları sessizce dışlar."
+    ],
+    [
+     "4",
+     [
+      "skew",
+      "balance",
+      "correct",
+      "verify",
+      "randomise"
+     ],
+     "skew = eğmek/yanlı hâle getirmek; analizleri anlamlılığa doğru eğmek."
+    ],
+    [
+     "5",
+     [
+      "flawed",
+      "sound",
+      "fair",
+      "robust",
+      "neutral"
+     ],
+     "flawed = kusurlu; teşviklerin kendisi kusurlu."
+    ]
+   ]
+  ]
+ ],
+ "sentcomp": [
+  [
+   "While the study's methodology was impeccable, ----.",
+   [
+    "its conclusions rested on a sample too small to generalise from",
+    "every expert immediately accepted its sweeping conclusions",
+    "it was praised for drawing on an enormous data set",
+    "its findings were reproduced by a dozen laboratories",
+    "no one could find any fault with its reasoning at all"
+   ],
+   "'While' zıtlık: yöntem kusursuz ama örneklem küçük."
+  ],
+  [
+   "Far from resolving the dispute, the ruling ----.",
+   [
+    "merely entrenched the positions of both sides",
+    "brought the two parties into lasting agreement",
+    "was welcomed as a definitive settlement",
+    "ended decades of bitter litigation overnight",
+    "satisfied everyone who had followed the case"
+   ],
+   "'Far from' → beklenenin tersi: uzlaştırmadı, kutuplaştırdı."
+  ],
+  [
+   "The policy was defended on economic grounds, ----.",
+   [
+    "though its social costs were quietly ignored",
+    "and its social benefits were universally praised",
+    "because it harmed no one in any way",
+    "since everyone agreed it was entirely painless",
+    "as it plainly enriched the poorest citizens"
+   ],
+   "Zıtlık: ekonomik gerekçe savunulurken sosyal maliyet göz ardı edildi."
+  ],
+  [
+   "Had the architects anticipated the site's instability, ----.",
+   [
+    "they would have reinforced the foundations accordingly",
+    "the building collapsed within a single decade",
+    "they ignored every geological survey available",
+    "the structure was built without any support",
+    "they proceeded exactly as they eventually did"
+   ],
+   "3. tip koşul: öngörselerdi, temeli güçlendirirlerdi."
+  ],
+  [
+   "The novel's power lies less in its plot ----.",
+   [
+    "than in the psychological depth of its characters",
+    "because the plot is universally admired",
+    "so that the characters remain entirely flat",
+    "and its characters are utterly forgettable",
+    "unless the reader ignores the characters"
+   ],
+   "'less ... than' yapısı: olay örgüsünden çok karakter derinliğinde."
+  ],
+  [
+   "Whereas earlier accounts emphasised individual genius, ----.",
+   [
+    "recent scholarship stresses the role of collaboration",
+    "every historian now credits a single inventor",
+    "the myth of the lone genius has been reinforced",
+    "no one has questioned the traditional narrative",
+    "the emphasis on individuals has only intensified"
+   ],
+   "'Whereas' karşıtlık: bireysel dehadan işbirliğine."
+  ],
+  [
+   "The treaty, for all its lofty rhetoric, ----.",
+   [
+    "contained no mechanism for enforcement",
+    "was rigorously enforced from the outset",
+    "transformed relations between the powers overnight",
+    "bound every signatory to strict obligations",
+    "achieved everything its authors had promised"
+   ],
+   "'for all its lofty rhetoric' zıtlık: uygulama mekanizması yok."
+  ],
+  [
+   "So thoroughly had the evidence been destroyed ----.",
+   [
+    "that reconstructing events proved nearly impossible",
+    "yet investigators solved the case within hours",
+    "because the archives remained perfectly intact",
+    "so the truth emerged almost immediately",
+    "although nothing of importance was ever lost"
+   ],
+   "So + devrik + that: kanıt yok edildiği için yeniden kurmak zor."
+  ],
+  [
+   "Rather than confront the underlying problem, ----.",
+   [
+    "successive governments merely postponed the reckoning",
+    "the government solved it once and for all",
+    "officials addressed every root cause directly",
+    "the administration tackled the issue head-on",
+    "leaders eliminated the difficulty entirely"
+   ],
+   "'Rather than confront' → yüzleşmek yerine erteleme."
+  ],
+  [
+   "The experiment's results, though striking, ----.",
+   [
+    "have yet to be independently corroborated",
+    "were confirmed by a hundred other studies",
+    "require no further verification whatsoever",
+    "settled the debate beyond any doubt",
+    "are accepted without reservation by all"
+   ],
+   "'though striking' zıtlık: henüz bağımsız doğrulanmadı."
+  ],
+  [
+   "Not until the full accounts were audited ----.",
+   [
+    "did the scale of the fraud become apparent",
+    "had everyone already known the whole truth",
+    "was there nothing left to discover at all",
+    "did investigators find everything in order",
+    "were the books found to be entirely clean"
+   ],
+   "Not until + devrik: denetlenene kadar fark edilmedi."
+  ],
+  [
+   "The lecture was as illuminating for what it omitted ----.",
+   [
+    "as for what it explicitly addressed",
+    "because it addressed nothing of value",
+    "so that nothing meaningful was conveyed",
+    "unless the audience ignored every word",
+    "although it left the topic untouched"
+   ],
+   "'as ... as' yapısı: söylediği kadar söylemediğiyle de aydınlatıcı."
+  ],
+  [
+   "Given the fragility of the ceasefire, ----.",
+   [
+    "even a minor incident could reignite the conflict",
+    "lasting peace was effectively guaranteed",
+    "no provocation could possibly disturb it",
+    "the region entered an era of stability",
+    "hostilities were permanently out of the question"
+   ],
+   "Sebep: ateşkes kırılgan olduğu için küçük olay bile alevlendirir."
+  ],
+  [
+   "The author neither endorses the theory ----.",
+   [
+    "nor dismisses it outright, preferring cautious inquiry",
+    "and wholeheartedly embraces every claim",
+    "but accepts it without the slightest doubt",
+    "so she rejects all forms of scepticism",
+    "because she has no opinion worth stating"
+   ],
+   "neither ... nor: ne onaylar ne reddeder."
+  ],
+  [
+   "What had begun as a modest reform ----.",
+   [
+    "soon swelled into a sweeping overhaul of the system",
+    "remained exactly as limited as first intended",
+    "was abandoned before it could take effect",
+    "never extended beyond its original scope",
+    "shrank into an even smaller measure"
+   ],
+   "'What had begun as modest' zıt gelişim: kapsamlı reforma dönüştü."
+  ],
+  [
+   "The critic conceded the film's technical brilliance ----.",
+   [
+    "while questioning whether it had anything to say",
+    "and praised its profound moral vision as well",
+    "because it was utterly devoid of craft",
+    "so that its artistry went unmentioned",
+    "although its technique was plainly incompetent"
+   ],
+   "'conceded ... while questioning': teknik parlaklığı kabul ama içerik sorgulanıyor."
+  ],
+  [
+   "So deeply ingrained was the custom ----.",
+   [
+    "that reformers hesitated to challenge it openly",
+    "yet it vanished the moment it was questioned",
+    "because no one had ever practised it",
+    "so it disappeared without any resistance",
+    "although nobody could recall its existence"
+   ],
+   "So + devrik + that: gelenek köklü olduğu için reformcular çekindi."
+  ],
+  [
+   "The report stops short of assigning blame, ----.",
+   [
+    "implying instead that the failure was systemic",
+    "and names every guilty individual directly",
+    "because responsibility was perfectly obvious",
+    "so it condemns each party by name",
+    "although it accuses the leadership outright"
+   ],
+   "'stops short of' → suçlamaktan kaçınıp sistemik ima eder."
+  ],
+  [
+   "However compelling the anecdote, ----.",
+   [
+    "a single case cannot establish a general rule",
+    "it alone proves the theory beyond dispute",
+    "one example is sufficient to settle the matter",
+    "such stories constitute rigorous evidence",
+    "a lone instance confirms the entire hypothesis"
+   ],
+   "'However compelling' zıtlık: tek vaka genel kural kuramaz."
+  ],
+  [
+   "The regime tolerated criticism in private ----.",
+   [
+    "while ruthlessly suppressing it in public",
+    "and encouraged open dissent in the streets",
+    "because public protest posed no threat",
+    "so that opposition flourished openly",
+    "although it welcomed every public challenge"
+   ],
+   "Zıtlık: özelde hoşgörü, açıkta bastırma."
+  ],
+  [
+   "The more the committee deliberated, ----.",
+   [
+    "the less consensus it seemed able to reach",
+    "the sooner a unanimous decision emerged",
+    "the clearer its final position became",
+    "the more readily everyone agreed",
+    "the faster the matter was settled"
+   ],
+   "the + comp ... the + comp: tartıştıkça uzlaşı azaldı."
+  ],
+  [
+   "Insofar as the data are reliable, ----.",
+   [
+    "they suggest a modest but genuine improvement",
+    "they prove nothing whatsoever about the trend",
+    "the trend they reveal is beyond all question",
+    "no cautious inference can be drawn from them",
+    "they conclusively overturn every prior finding"
+   ],
+   "'Insofar as ... reliable' → temkinli çıkarım."
+  ],
+  [
+   "The proposal foundered not on principle ----.",
+   [
+    "but on the practical difficulty of funding it",
+    "because its principles were deeply flawed",
+    "and its funding was never in any doubt",
+    "so its supporters abandoned their ideals",
+    "although money was never the obstacle"
+   ],
+   "not A but B: ilke değil, finansman sorunu."
+  ],
+  [
+   "Although ostensibly neutral, the report ----.",
+   [
+    "betrayed a clear preference for the status quo",
+    "was scrupulously impartial in every respect",
+    "took no side on any contested question",
+    "favoured neither position in the slightest",
+    "remained genuinely even-handed throughout"
+   ],
+   "'ostensibly neutral' zıtlık: görünüşte tarafsız ama aslında yanlı."
+  ],
+  [
+   "The findings are suggestive rather than conclusive, ----.",
+   [
+    "and warrant further investigation before any claim",
+    "so the matter can now be considered settled",
+    "because they admit of only one interpretation",
+    "thereby ending all reasonable debate",
+    "which proves the hypothesis beyond doubt"
+   ],
+   "'suggestive rather than conclusive' → daha fazla araştırma gerek."
+  ],
+  [
+   "No amount of rhetorical polish ----.",
+   [
+    "can disguise the emptiness of the argument",
+    "could improve an already flawless case",
+    "was needed to strengthen the reasoning",
+    "managed to conceal its evident brilliance",
+    "failed to obscure its obvious merits"
+   ],
+   "'No amount of ... can' → süsleme boşluğu gizleyemez."
+  ],
+  [
+   "The two hypotheses, superficially similar, ----.",
+   [
+    "diverge sharply in their underlying assumptions",
+    "are identical in every meaningful respect",
+    "rest on precisely the same foundations",
+    "cannot be distinguished on any grounds",
+    "agree completely once examined closely"
+   ],
+   "'superficially similar' zıtlık: temel varsayımlarda ayrışırlar."
+  ],
+  [
+   "Only after the initial euphoria had faded ----.",
+   [
+    "did the flaws in the plan become obvious",
+    "was everyone still convinced of its perfection",
+    "did the scheme appear more brilliant than ever",
+    "were its weaknesses completely invisible",
+    "had the plan seemed entirely without fault"
+   ],
+   "Only after + devrik: coşku geçince kusurlar belli oldu."
+  ],
+  [
+   "The essay is provocative precisely because ----.",
+   [
+    "it refuses to offer the reassurance readers expect",
+    "it flatters every assumption its readers hold",
+    "it avoids challenging anyone in any way",
+    "it confirms exactly what everyone believes",
+    "it carefully sidesteps all controversy"
+   ],
+   "'provocative precisely because': beklenen rahatlatmayı reddettiği için."
+  ],
+  [
+   "Whatever its shortcomings, the framework ----.",
+   [
+    "remains the most coherent account yet proposed",
+    "has been discredited beyond any hope of repair",
+    "offers nothing of value to the field",
+    "is universally regarded as entirely useless",
+    "fails on every conceivable criterion"
+   ],
+   "'Whatever its shortcomings': kusurları ne olursa olsun en tutarlı."
+  ],
+  [
+   "The government's silence was interpreted ----.",
+   [
+    "by some as consent and by others as evasion",
+    "identically by every observer without exception",
+    "as an unambiguous and final declaration",
+    "the same way across the political spectrum",
+    "as a plain statement admitting nothing"
+   ],
+   "Sessizlik farklı yorumlandı: kimi rıza, kimi kaçamak."
+  ],
+  [
+   "Precisely when reform seemed inevitable, ----.",
+   [
+    "a change of leadership derailed the entire agenda",
+    "the reforms were enacted without any obstacle",
+    "every barrier to change simply melted away",
+    "the process accelerated beyond all expectation",
+    "opposition to reform collapsed completely"
+   ],
+   "Beklenmedik dönüş: reform kaçınılmazken liderlik değişimi rayından çıkardı."
+  ],
+  [
+   "The argument is internally consistent ----.",
+   [
+    "yet rests on a premise few would grant",
+    "and its premises are beyond all dispute",
+    "because every assumption is self-evident",
+    "so no one could reject its starting point",
+    "although it contains a glaring contradiction"
+   ],
+   "Zıtlık: iç tutarlı ama kabul edilmesi zor öncüle dayanıyor."
+  ],
+  [
+   "Confident that the market would recover, ----.",
+   [
+    "the firm held its position rather than selling",
+    "the company liquidated all of its assets",
+    "the directors panicked and sold everything",
+    "the board abandoned the venture at once",
+    "the investors fled at the first sign of trouble"
+   ],
+   "Sebep: toparlanacağına güvenip pozisyonu korudular."
+  ],
+  [
+   "The memoir is candid about failure ----.",
+   [
+    "yet curiously reticent about its author's triumphs",
+    "and equally forthcoming about every success",
+    "because it dwells only on the author's victories",
+    "so it conceals nothing about anything at all",
+    "although it boasts endlessly of achievement"
+   ],
+   "Zıtlık: başarısızlıkta açık, zaferlerde suskun."
+  ],
+  [
+   "Such was the complexity of the negotiations ----.",
+   [
+    "that a single misstep could unravel months of work",
+    "yet any child could have concluded them easily",
+    "because nothing of substance was at stake",
+    "so agreement was reached almost effortlessly",
+    "although the issues were trivial throughout"
+   ],
+   "Such + devrik + that: müzakereler o kadar karmaşıktı ki tek hata her şeyi bozabilirdi."
+  ],
+  [
+   "The theory accounts elegantly for the known data ----.",
+   [
+    "but makes no prediction that could ever test it",
+    "and generates bold, testable predictions besides",
+    "because it forbids any empirical examination",
+    "so it can never be confronted with evidence",
+    "although it explains nothing observed so far"
+   ],
+   "Zıtlık: veriyi açıklıyor ama sınanabilir öngörü sunmuyor."
+  ],
+  [
+   "Reluctant to abandon a lifetime's work, ----.",
+   [
+    "the scientist clung to a theory the evidence had undermined",
+    "she discarded her findings without a second thought",
+    "he embraced every rival hypothesis at once",
+    "they welcomed the refutation with open arms",
+    "she happily conceded that she had been wrong"
+   ],
+   "Sebep: ömürlük emeği bırakmak istemeyince çürütülen teoriye tutundu."
+  ],
+  [
+   "The city's charm survives ----.",
+   [
+    "despite decades of ill-considered development",
+    "because careful planning has preserved it intact",
+    "only where modern building has been forbidden",
+    "thanks to the absence of any change at all",
+    "wherever tradition has been rigidly enforced"
+   ],
+   "'survives despite': kötü kentleşmeye rağmen cazibe sürüyor."
+  ],
+  [
+   "It is a measure of the book's ambition ----.",
+   [
+    "that it attempts to reconcile fields long held apart",
+    "that it confines itself to a single narrow question",
+    "that it avoids every difficult problem entirely",
+    "that it repeats what others have long established",
+    "that it makes no claim of any originality"
+   ],
+   "'a measure of its ambition that': uzun ayrık alanları birleştirmeye çalışması."
+  ]
+ ],
+ "translation": [
+  [
+   "EN→TR: 'The reforms, however well-intentioned, proved counterproductive.'",
+   [
+    "Reformlar, ne kadar iyi niyetli olsa da, ters etki yarattı.",
+    "Reformlar iyi niyetli olduğu için verimli sonuç verdi.",
+    "İyi niyetli reformlar her zaman amacına ulaşır.",
+    "Reformlar kötü niyetli olduğundan başarısız oldu.",
+    "Ters etki, reformları daha da iyi niyetli kıldı."
+   ],
+   "'however well-intentioned' = ne kadar iyi niyetli olsa da; 'counterproductive' = ters etki."
+  ],
+  [
+   "EN→TR: 'Little did they realise how far-reaching the consequences would be.'",
+   [
+    "Sonuçların ne kadar geniş çaplı olacağını pek fark etmemişlerdi.",
+    "Sonuçların ne kadar önemsiz olacağını iyi biliyorlardı.",
+    "Geniş çaplı sonuçları önceden ayrıntısıyla planlamışlardı.",
+    "Sonuçların sınırlı kalacağından hiç kuşku duymadılar.",
+    "Ne kadar geniş sonuç doğuracağını herkese anlatmışlardı."
+   ],
+   "'Little did they realise' = pek fark etmediler; 'far-reaching' = geniş çaplı."
+  ],
+  [
+   "EN→TR: 'Far from settling the matter, the ruling raised fresh questions.'",
+   [
+    "Meseleyi çözmek şöyle dursun, karar yeni sorular doğurdu.",
+    "Karar, meseleyi kesin biçimde çözüme kavuşturdu.",
+    "Yeni sorular, kararın meseleyi çözmesini sağladı.",
+    "Karar hiçbir soru bırakmadan her şeyi netleştirdi.",
+    "Mesele çözülünce karar da anlamını yitirdi."
+   ],
+   "'Far from settling' = çözmek şöyle dursun."
+  ],
+  [
+   "EN→TR: 'The scarcity of reliable data undermines any firm conclusion.'",
+   [
+    "Güvenilir verinin azlığı, kesin herhangi bir sonucu zayıflatır.",
+    "Güvenilir verinin bolluğu kesin sonuçlara ulaştırır.",
+    "Kesin sonuçlar, veri azlığını tamamen ortadan kaldırır.",
+    "Veri azlığı, sonuçları daha da güvenilir kılar.",
+    "Güvenilir veri olmadan bile sonuçlar sağlamdır."
+   ],
+   "'scarcity ... undermines' = azlığı zayıflatır."
+  ],
+  [
+   "EN→TR: 'Only by questioning our assumptions can genuine progress be made.'",
+   [
+    "Ancak varsayımlarımızı sorgulayarak gerçek bir ilerleme sağlanabilir.",
+    "Varsayımlarımızı sorgularsak ilerleme imkânsız hale gelir.",
+    "Gerçek ilerleme, varsayımları sorgulamayı gereksiz kılar.",
+    "İlerleme sağlamak için varsayımlara asla dokunulmamalıdır.",
+    "Varsayımları kabul ettikçe ilerleme kendiliğinden gelir."
+   ],
+   "'Only by ... can' = ancak ...-arak; edilgen: sağlanabilir."
+  ],
+  [
+   "EN→TR: 'The author is at pains to stress that correlation is not causation.'",
+   [
+    "Yazar, bağıntının nedensellik olmadığını özenle vurgulamaya çalışır.",
+    "Yazar, bağıntının doğrudan nedensellik olduğunu savunur.",
+    "Yazar bu ayrımı tamamen önemsiz görüp geçiştirir.",
+    "Nedensellik ve bağıntı yazara göre aynı şeydir.",
+    "Yazar, nedenselliği bağıntıdan üstün tutmaya çalışır."
+   ],
+   "'at pains to stress' = özenle vurgular; correlation≠causation."
+  ],
+  [
+   "EN→TR: 'Had the warning been heeded, the disaster might have been averted.'",
+   [
+    "Uyarı dikkate alınmış olsaydı, felaket önlenebilirdi.",
+    "Uyarı dikkate alındığı için felaket kesinleşti.",
+    "Felaket önlendiği için uyarıya gerek kalmadı.",
+    "Uyarı görmezden gelinseydi felaket önlenirdi.",
+    "Felaket, uyarının dikkate alınmasını engelledi."
+   ],
+   "'Had ... been heeded ... might have been averted' = 3. tip koşul."
+  ],
+  [
+   "EN→TR: 'The theory, elegant though it is, remains untested.'",
+   [
+    "Teori, ne kadar zarif olsa da, sınanmamış olarak kalıyor.",
+    "Teori zarif olduğu için defalarca sınanmıştır.",
+    "Sınanmamış olması teoriyi daha zarif kılar.",
+    "Teori zarif olmadığından kimse onu sınamadı.",
+    "Zarif teoriler asla sınanmaya ihtiyaç duymaz."
+   ],
+   "'elegant though it is' = ne kadar zarif olsa da; untested = sınanmamış."
+  ],
+  [
+   "EN→TR: 'Public trust, once eroded, is exceedingly difficult to restore.'",
+   [
+    "Kamu güveni bir kez aşındığında, yeniden kazanmak son derece güçtür.",
+    "Kamu güveni aşınsa bile kolayca yeniden kazanılır.",
+    "Güveni yeniden kazanmak, onu aşındırmaktan daha kolaydır.",
+    "Aşınan güven, çabucak eski haline döner.",
+    "Kamu güveni hiçbir zaman aşınmaya uğramaz."
+   ],
+   "'once eroded ... difficult to restore' = bir kez aşınınca geri kazanmak güç."
+  ],
+  [
+   "EN→TR: 'The committee stopped short of recommending outright abolition.'",
+   [
+    "Komite, doğrudan kaldırmayı önermeye kadar gitmedi.",
+    "Komite, doğrudan kaldırmayı açıkça önerdi.",
+    "Komite kaldırma yerine genişletmeyi savundu.",
+    "Komite hiçbir öneride bulunmaktan çekinmedi.",
+    "Kaldırma önerisi komiteyi ikiye böldü."
+   ],
+   "'stopped short of recommending' = önermeye kadar gitmedi/çekindi."
+  ],
+  [
+   "EN→TR: 'No sooner had the ink dried than the agreement was broken.'",
+   [
+    "Mürekkep kurur kurumaz anlaşma bozuldu.",
+    "Anlaşma bozulduktan çok sonra mürekkep kurudu.",
+    "Mürekkep kuruyana kadar anlaşma korundu.",
+    "Anlaşma, mürekkep kurumadan imzalanmadı.",
+    "Mürekkep hiç kurumadığı için anlaşma sürdü."
+   ],
+   "'No sooner ... than' = ...-er ...-mez."
+  ],
+  [
+   "EN→TR: 'The findings are suggestive but by no means conclusive.'",
+   [
+    "Bulgular fikir verici, ama hiçbir şekilde kesin değil.",
+    "Bulgular hem fikir verici hem de tümüyle kesindir.",
+    "Bulgular kesin olduğu için fikir vermeye gerek yoktur.",
+    "Bulgular ne fikir verici ne de belirsizdir.",
+    "Kesin bulgular, fikir vericiliği ortadan kaldırır."
+   ],
+   "'by no means conclusive' = hiçbir şekilde kesin değil."
+  ],
+  [
+   "TR→EN: 'Görünüşteki sadeliğine rağmen, metin çok katmanlı bir anlam taşır.'",
+   [
+    "Despite its apparent simplicity, the text carries a multi-layered meaning.",
+    "Because of its complexity, the text has only one clear meaning.",
+    "The text's simplicity makes any deeper meaning impossible.",
+    "The text is as shallow as it first appears to be.",
+    "Its many layers make the text appear deceptively complex."
+   ],
+   "'görünüşteki sadeliğine rağmen ... çok katmanlı' = apparent simplicity / multi-layered."
+  ],
+  [
+   "TR→EN: 'Sorun, kaynak eksikliğinden çok, siyasi iradenin yokluğundan kaynaklanıyor.'",
+   [
+    "The problem stems less from a lack of resources than from an absence of political will.",
+    "The problem arises mainly because resources are abundant.",
+    "Political will alone has created the entire problem.",
+    "A lack of resources is the sole cause of the problem.",
+    "The problem has nothing to do with political will."
+   ],
+   "'kaynak eksikliğinden çok ... iradenin yokluğundan' = less from resources than from will."
+  ],
+  [
+   "TR→EN: 'Ne kadar ikna edici görünürse görünsün, iddia kanıttan yoksundur.'",
+   [
+    "However convincing it may appear, the claim lacks evidence.",
+    "Because it appears convincing, the claim is well supported.",
+    "The claim is backed by overwhelming evidence.",
+    "No convincing claim can ever lack evidence.",
+    "The lack of evidence makes the claim more convincing."
+   ],
+   "'ne kadar ... görünürse görünsün ... yoksun' = however convincing ... lacks evidence."
+  ],
+  [
+   "TR→EN: 'Reformların uygulanması, tasarlanmalarından çok daha zor oldu.'",
+   [
+    "Implementing the reforms proved far harder than designing them.",
+    "Designing the reforms was much harder than implementing them.",
+    "The reforms were neither designed nor implemented.",
+    "Implementing the reforms turned out to be effortless.",
+    "The reforms were implemented before being designed."
+   ],
+   "'uygulanması ... tasarlanmalarından çok daha zor' = implementing far harder than designing."
+  ],
+  [
+   "TR→EN: 'Kriz, uzun süredir göz ardı edilen yapısal zaafları açığa çıkardı.'",
+   [
+    "The crisis exposed structural weaknesses that had long been overlooked.",
+    "The crisis concealed weaknesses that everyone already knew.",
+    "Structural weaknesses prevented the crisis from occurring.",
+    "The crisis created weaknesses where none had existed.",
+    "Long-known strengths were revealed by the crisis."
+   ],
+   "'göz ardı edilen yapısal zaafları açığa çıkardı' = exposed long-overlooked structural weaknesses."
+  ],
+  [
+   "TR→EN: 'Yazar hiçbir tarafı açıkça tutmadan meseleyi tüm karmaşıklığıyla sunuyor.'",
+   [
+    "The author presents the issue in all its complexity without taking sides.",
+    "The author firmly takes one side and ignores the rest.",
+    "The author oversimplifies the issue beyond recognition.",
+    "The author avoids the issue's complexity entirely.",
+    "The author sides with everyone at the same time."
+   ],
+   "'hiçbir tarafı tutmadan ... tüm karmaşıklığıyla' = without taking sides / in all its complexity."
+  ],
+  [
+   "TR→EN: 'Bulguların yeniden üretilememesi, çalışmanın güvenilirliğine gölge düşürdü.'",
+   [
+    "The failure to reproduce the findings cast doubt on the study's reliability.",
+    "Reproducing the findings confirmed the study's reliability.",
+    "The study's reliability made reproduction unnecessary.",
+    "The findings were reproduced without any difficulty.",
+    "Reliability had nothing to do with the findings."
+   ],
+   "'yeniden üretilememesi ... gölge düşürdü' = failure to reproduce cast doubt."
+  ],
+  [
+   "TR→EN: 'Politika, ilke olarak cömert olsa da, uygulamada finanse edilemezdi.'",
+   [
+    "Generous in principle, the policy was unfundable in practice.",
+    "The policy was both generous and easily funded in practice.",
+    "In practice the policy cost almost nothing to fund.",
+    "The policy was mean in principle but cheap to run.",
+    "Neither generous nor costly, the policy pleased all."
+   ],
+   "'ilke olarak cömert ... uygulamada finanse edilemez' = generous in principle / unfundable in practice."
+  ],
+  [
+   "EN→TR: 'The evidence, circumstantial as it is, cannot simply be dismissed.'",
+   [
+    "Kanıt, dolaylı olsa da, öylece göz ardı edilemez.",
+    "Kanıt doğrudan olduğu için kolayca kabul edilir.",
+    "Dolaylı kanıtlar her zaman geçersiz sayılır.",
+    "Kanıt öylece reddedilebilecek kadar zayıftır.",
+    "Göz ardı edilen kanıt, davayı sonuçlandırır."
+   ],
+   "'circumstantial as it is ... cannot be dismissed' = dolaylı olsa da göz ardı edilemez."
+  ],
+  [
+   "EN→TR: 'What the policy gained in efficiency, it lost in fairness.'",
+   [
+    "Politikanın verimlilikte kazandığını, adalette kaybetti.",
+    "Politika hem verimlilikte hem adalette kazandı.",
+    "Verimlilik arttıkça adalet de aynı oranda arttı.",
+    "Politika adaletten ödün vermeden verimli oldu.",
+    "Adalet kaybı, verimliliği de beraberinde götürdü."
+   ],
+   "'What ... gained in X, it lost in Y' = X'te kazandığını Y'de kaybetti."
+  ],
+  [
+   "EN→TR: 'The proposal was quietly shelved rather than openly rejected.'",
+   [
+    "Öneri açıkça reddedilmek yerine sessizce rafa kaldırıldı.",
+    "Öneri sessizce değil, alenen reddedildi.",
+    "Öneri hemen uygulamaya konularak kabul edildi.",
+    "Öneri hem rafa kaldırıldı hem reddedildi.",
+    "Rafa kaldırma, önerinin kabulü anlamına geldi."
+   ],
+   "'quietly shelved rather than openly rejected' = açıkça reddedilmek yerine sessizce rafa kaldırıldı."
+  ],
+  [
+   "TR→EN: 'Bu yaklaşımın zayıf yönü, kolayca sınanamaz oluşudur.'",
+   [
+    "The weakness of this approach is that it cannot easily be tested.",
+    "The strength of this approach is how easily it is tested.",
+    "This approach is valued precisely because it is testable.",
+    "The approach can be tested with the greatest of ease.",
+    "Testing this approach is a trivial and simple matter."
+   ],
+   "'zayıf yönü ... kolayca sınanamaz oluşu' = weakness is that it cannot easily be tested."
+  ],
+  [
+   "TR→EN: 'Söylediklerinden çok, söylemedikleri dikkat çekiciydi.'",
+   [
+    "What was striking was not what she said but what she left unsaid.",
+    "What she said was far more striking than her silences.",
+    "She said nothing striking and left nothing unsaid.",
+    "Her words and her silences were equally unremarkable.",
+    "Nothing she said or omitted was of any interest."
+   ],
+   "'söylediklerinden çok söylemedikleri' = not what she said but what she left unsaid."
+  ],
+  [
+   "EN→TR: 'Seldom has a single work exerted such lasting influence.'",
+   [
+    "Tek bir eser nadiren bu denli kalıcı bir etki bırakmıştır.",
+    "Tek bir eser sık sık bu kadar geçici etki yapar.",
+    "Kalıcı etki, eserlerin çoğunda sıradan bir durumdur.",
+    "Bu eser hiçbir zaman herhangi bir etki bırakmadı.",
+    "Nadir eserler asla kalıcı bir etki yaratmaz."
+   ],
+   "'Seldom has ... exerted such lasting influence' = nadiren bu denli kalıcı etki bırakmıştır."
+  ],
+  [
+   "EN→TR: 'The account is compelling precisely because it resists easy answers.'",
+   [
+    "Anlatı, tam da kolay cevaplara direndiği için etkileyicidir.",
+    "Anlatı kolay cevaplar sunduğu için etkileyicidir.",
+    "Kolay cevaplar, anlatıyı daha da inandırıcı kılar.",
+    "Anlatının etkileyiciliği cevap vermemesine rağmendir.",
+    "Etkileyici anlatılar her zaman kolay cevaplar verir."
+   ],
+   "'compelling precisely because it resists easy answers' = tam da kolay cevaplara direndiği için etkileyici."
+  ],
+  [
+   "TR→EN: 'Ölçütler ne kadar katı olursa, uygulanmaları o kadar güçleşir.'",
+   [
+    "The stricter the criteria, the harder they are to apply.",
+    "The stricter the criteria, the easier they are to apply.",
+    "Strict criteria are always the simplest to apply.",
+    "Loose criteria are invariably the hardest to enforce.",
+    "How strict the criteria are has no bearing at all."
+   ],
+   "'ne kadar katı ... o kadar güçleşir' = the stricter ... the harder to apply."
+  ],
+  [
+   "TR→EN: 'Kararın gerekçesi, sonucunun kendisinden çok daha tartışmalıydı.'",
+   [
+    "The reasoning behind the decision was far more contentious than the decision itself.",
+    "The decision itself was far more contentious than its reasoning.",
+    "Neither the decision nor its reasoning stirred any debate.",
+    "The reasoning and the outcome were equally uncontroversial.",
+    "The outcome alone provoked all of the controversy."
+   ],
+   "'gerekçesi ... sonucundan çok daha tartışmalı' = reasoning far more contentious than the decision itself."
+  ]
+ ],
+ "reading": [
+  [
+   "The phenomenon known as 'survivorship bias' distorts reasoning in fields far removed from its origins. During the Second World War, analysts studying returning aircraft proposed reinforcing the areas where they showed the most damage. A statistician objected: the damaged planes were precisely those that had survived. The bullet holes marked the places an aircraft could absorb fire and still return; the truly vulnerable areas were those on planes that never came back at all. The lesson generalises. When we study only successes — thriving companies, famous artists, long-lived patients — we systematically ignore the failures that never entered our sample. Conclusions drawn from survivors alone can be not merely incomplete but precisely backwards.",
+   [
+    [
+     "What did the statistician recommend, in effect?",
+     [
+      "reinforcing the areas that showed no damage on returning planes",
+      "reinforcing the areas that showed the most damage",
+      "abandoning the study of aircraft altogether",
+      "examining only the planes that survived combat",
+      "ignoring the pattern of bullet holes entirely"
+     ],
+     "Hasarsız görünen bölgeler aslında geri dönemeyen uçaklardaki ölümcül bölgelerdi; oralar güçlendirilmeli."
+    ],
+    [
+     "The example of the aircraft is used primarily to ----.",
+     [
+      "illustrate a reasoning error that extends well beyond its origin",
+      "explain how military aircraft were designed in wartime",
+      "argue that statisticians are always right",
+      "describe the history of the Second World War",
+      "show that damaged planes should be discarded"
+     ],
+     "Uçak örneği, kökeninin çok ötesine uzanan bir akıl yürütme hatasını göstermek için kullanılıyor."
+    ],
+    [
+     "According to the passage, studying only successful cases can ----.",
+     [
+      "lead to conclusions that are the opposite of the truth",
+      "produce results that are complete but uninteresting",
+      "guarantee accurate and reliable findings",
+      "eliminate all forms of bias from research",
+      "reveal the true causes of every failure"
+     ],
+     "Metin: yalnızca hayatta kalanlardan çıkarılan sonuçlar tam tersi bile olabilir."
+    ],
+    [
+     "It can be inferred that a sound analysis should also consider ----.",
+     [
+      "the cases that never made it into the sample",
+      "only the most visibly damaged examples",
+      "exclusively the outcomes that succeeded",
+      "the opinions of the aircraft designers",
+      "the least successful survivors alone"
+     ],
+     "Çıkarım: sağlam bir analiz, örnekleme hiç girmeyen başarısızlıkları da hesaba katmalı."
+    ]
+   ]
+  ],
+  [
+   "Few myths about the mind are as durable as the belief that people learn best when taught in their preferred 'learning style' — visual, auditory, or kinaesthetic. The idea has an intuitive appeal and a comforting flexibility, and it has shaped teacher training for decades. Yet when researchers have tested it rigorously, tailoring instruction to a learner's supposed style produces no measurable advantage. What does improve learning is matching the method to the material: diagrams for spatial relationships, sound for pronunciation, practice for physical skills — regardless of the learner's preference. The persistence of the myth illustrates a broader pattern: an idea that feels true and flatters our sense of individuality can survive long after evidence has undermined it.",
+   [
+    [
+     "What is the main point of the passage?",
+     [
+      "a popular belief about learning styles is not supported by evidence",
+      "people should always be taught in their preferred style",
+      "visual learners outperform auditory ones",
+      "teacher training has improved dramatically",
+      "learning styles determine academic success"
+     ],
+     "Ana fikir: öğrenme stilleri inancının kanıtı yok."
+    ],
+    [
+     "According to the passage, what actually improves learning?",
+     [
+      "matching the teaching method to the nature of the material",
+      "identifying each learner's preferred sensory channel",
+      "allowing learners to choose any method they like",
+      "avoiding diagrams, sound and practice altogether",
+      "teaching every skill in exactly the same way"
+     ],
+     "Metin: yöntemi içeriğe uydurmak öğrenmeyi geliştirir."
+    ],
+    [
+     "The phrase 'flatters our sense of individuality' suggests the myth persists partly because it ----.",
+     [
+      "makes people feel their uniqueness is being recognised",
+      "has been proven correct by rigorous studies",
+      "is too complex for most people to understand",
+      "was invented by respected scientists",
+      "offers no comfort to learners at all"
+     ],
+     "'bireysellik duygumuzu okşar' = benzersizliğimizin tanındığını hissettirir, bu yüzden sürer."
+    ],
+    [
+     "What broader lesson does the author draw?",
+     [
+      "appealing ideas can outlive the evidence against them",
+      "intuitive beliefs are usually the most accurate",
+      "scientific testing rarely changes anyone's mind",
+      "myths about the mind are impossible to dispel",
+      "comforting ideas are always ultimately true"
+     ],
+     "Daha geniş ders: hoşa giden fikirler, aleyhindeki kanıtı aşarak yaşayabilir."
+    ]
+   ]
+  ],
+  [
+   "When a language dies, what exactly is lost? The speakers, of course, do not vanish; they simply shift to another tongue, usually a dominant one that offers wider opportunity. Some argue that this is no tragedy — that a smaller number of shared languages eases communication and commerce. Yet each language encodes a distinct way of carving up experience: categories of colour, kinship, time and space that may have no neat equivalent elsewhere. A vocabulary honed over centuries to describe a particular landscape, or a grammar that obliges its speakers to mark the source of every claim, represents a form of knowledge that translation can approximate but never fully capture. The death of a language, on this view, narrows the range of human thought itself.",
+   [
+    [
+     "What does the author suggest is lost when a language dies?",
+     [
+      "a unique way of organising and expressing experience",
+      "the speakers of that language, who disappear",
+      "the ability of people to communicate at all",
+      "all forms of commerce in the region",
+      "every written record ever produced"
+     ],
+     "Metin: her dil deneyimi kendine özgü bölümler; bu düşünce biçimi kaybolur."
+    ],
+    [
+     "Those who see no tragedy in language death argue that ----.",
+     [
+      "fewer languages make communication and trade easier",
+      "dying languages were never really spoken",
+      "translation is always perfectly accurate",
+      "dominant languages are inherently superior",
+      "small languages encode no knowledge at all"
+     ],
+     "Metin: kimileri az sayıda ortak dilin iletişimi ve ticareti kolaylaştırdığını savunur."
+    ],
+    [
+     "The reference to a grammar that marks 'the source of every claim' serves to ----.",
+     [
+      "give a concrete example of knowledge embedded in language",
+      "prove that all grammars are essentially identical",
+      "show that translation loses nothing of importance",
+      "argue that such languages are difficult to learn",
+      "demonstrate that grammar has no effect on thought"
+     ],
+     "Bu örnek, dile gömülü bilgiye somut bir örnek verir."
+    ],
+    [
+     "The author's attitude toward language death is best described as ----.",
+     [
+      "concerned about a subtle but real loss",
+      "indifferent to its wider consequences",
+      "enthusiastic about its practical benefits",
+      "confident that nothing valuable is lost",
+      "hostile to the speakers who shift languages"
+     ],
+     "Yazarın tutumu: ince ama gerçek bir kayıptan kaygılı."
+    ]
+   ]
+  ],
+  [
+   "The placebo effect is often dismissed as a nuisance — the noise that clinical trials must filter out to reveal a drug's 'real' action. But the effect is itself a genuine biological phenomenon, and an instructive one. A patient's expectation of relief can trigger measurable changes: the release of the body's own painkillers, shifts in immune activity, alterations in brain regions associated with discomfort. This does not mean that belief can cure disease; a placebo will not shrink a tumour or mend a broken bone. What it can do is modulate the experience of symptoms, sometimes dramatically. Rather than treating the placebo response as mere interference, some researchers now study it as a window into the mind's surprising power over the body.",
+   [
+    [
+     "How is the placebo effect usually regarded, according to the passage?",
+     [
+      "as interference that trials must eliminate",
+      "as the most powerful treatment available",
+      "as a cure for serious physical diseases",
+      "as proof that drugs never work",
+      "as a phenomenon of no scientific interest"
+     ],
+     "Metin: genelde denemelerin filtrelemesi gereken bir gürültü/parazit olarak görülür."
+    ],
+    [
+     "The passage suggests that a placebo can ----.",
+     [
+      "change how symptoms are experienced but not cure disease",
+      "shrink tumours if the patient believes strongly enough",
+      "mend broken bones through expectation alone",
+      "replace medicine entirely in most cases",
+      "eliminate the need for any real treatment"
+     ],
+     "Metin: belirtilerin yaşanışını değiştirebilir ama hastalığı iyileştiremez."
+    ],
+    [
+     "The reference to 'the body's own painkillers' is meant to show that ----.",
+     [
+      "expectation can produce real physiological effects",
+      "placebos contain hidden active drugs",
+      "the brain is unaffected by belief",
+      "pain is entirely imaginary",
+      "only medicine can relieve discomfort"
+     ],
+     "Örnek: beklentinin gerçek fizyolojik etkiler üretebildiğini gösterir."
+    ],
+    [
+     "What shift in attitude among researchers does the passage describe?",
+     [
+      "from dismissing the placebo effect to studying it seriously",
+      "from studying it seriously to ignoring it entirely",
+      "from curing diseases to causing them",
+      "from trusting drugs to rejecting all medicine",
+      "from belief in the mind to denial of the body"
+     ],
+     "Metin: kimi araştırmacılar placeboyu parazit saymaktan onu ciddiyetle incelemeye geçmiştir."
+    ]
+   ]
+  ],
+  [
+   "Economists distinguish between risk and uncertainty in a way that everyday speech blurs. Risk describes situations in which the possible outcomes and their probabilities are known: a roll of dice, an insurance pool, a well-understood disease. Uncertainty, by contrast, describes situations in which the probabilities themselves are unknown or unknowable — the trajectory of a new technology, the outbreak of a war, the behaviour of a market never seen before. The tools that serve us well under risk, such as calculating expected values, may mislead badly under genuine uncertainty, lending a false precision to guesses dressed up as forecasts. Recognising which situation one is in is the first, and often neglected, step toward sound judgement.",
+   [
+    [
+     "According to the passage, 'risk' differs from 'uncertainty' in that ----.",
+     [
+      "with risk, the probabilities of outcomes are known",
+      "with risk, outcomes are entirely unpredictable",
+      "uncertainty always involves games of chance",
+      "uncertainty can be calculated with precision",
+      "risk and uncertainty mean the same thing"
+     ],
+     "Metin: riskte olasılıklar bilinir; belirsizlikte bilinmez."
+    ],
+    [
+     "Why might the tools of risk 'mislead badly' under uncertainty?",
+     [
+      "they lend false precision to what are really guesses",
+      "they are too complicated for ordinary people",
+      "they always underestimate the true probabilities",
+      "they apply only to dice and insurance",
+      "they eliminate all possibility of error"
+     ],
+     "Metin: gerçek belirsizlikte tahminlere sahte bir kesinlik kazandırırlar."
+    ],
+    [
+     "Which of the following would the author classify as 'uncertainty' rather than 'risk'?",
+     [
+      "the future path of an unprecedented new technology",
+      "the outcome of a single roll of fair dice",
+      "the payout structure of a standard insurance pool",
+      "the odds in a thoroughly studied game",
+      "the spread of a well-understood disease"
+     ],
+     "Yazar için belirsizlik örneği: eşi görülmemiş yeni bir teknolojinin geleceği."
+    ],
+    [
+     "The passage implies that sound judgement begins with ----.",
+     [
+      "identifying whether one faces risk or uncertainty",
+      "calculating expected values in every situation",
+      "treating all decisions as games of chance",
+      "ignoring probabilities altogether",
+      "assuming the future resembles the past"
+     ],
+     "Çıkarım: sağlam yargı, hangi durumda olduğunu ayırt etmekle başlar."
+    ]
+   ]
+  ],
+  [
+   "It is tempting to imagine that great discoveries spring, fully formed, from the mind of a lone genius. The history of science tells a less romantic story. Ideas usually arrive when the ground has been prepared — when instruments, data and prior theories have reached a point that makes a particular insight almost inevitable. This is why the same discovery is so often made independently, at nearly the same moment, by people who have never met. The individual still matters: someone must see what others have missed, and pursue it against resistance. But the timing is rarely accidental. Genius, in this account, is less a bolt from the blue than the spark that ignites a fuel already gathered by a whole community.",
+   [
+    [
+     "What common belief does the passage challenge?",
+     [
+      "that discoveries emerge suddenly from a single genius",
+      "that scientists rarely work in isolation",
+      "that instruments have improved over time",
+      "that ideas depend on prior theories",
+      "that communities contribute to science"
+     ],
+     "Metin, keşiflerin tek bir dâhiden aniden çıktığı inancına karşı çıkar."
+    ],
+    [
+     "The passage explains simultaneous independent discovery by arguing that ----.",
+     [
+      "conditions can make a particular insight almost inevitable",
+      "geniuses secretly communicate with one another",
+      "luck alone determines who discovers what",
+      "discoveries are never actually made twice",
+      "no preparation is needed for new ideas"
+     ],
+     "Metin: koşullar belirli bir kavrayışı neredeyse kaçınılmaz kılar; bu yüzden bağımsız eşzamanlı keşif."
+    ],
+    [
+     "What role does the passage still grant the individual?",
+     [
+      "seeing and pursuing what others have overlooked",
+      "preparing all the instruments and data alone",
+      "inventing ideas with no prior groundwork",
+      "working entirely without any resistance",
+      "making discoveries that no timing could produce"
+     ],
+     "Metin: birey yine de önemli — başkalarının kaçırdığını görüp dirence rağmen izlemek."
+    ],
+    [
+     "The metaphor of a spark igniting gathered fuel implies that genius ----.",
+     [
+      "completes work that a whole community has made possible",
+      "operates entirely without any external help",
+      "is unnecessary to scientific discovery",
+      "destroys the contributions of others",
+      "precedes all data and instruments"
+     ],
+     "Metafor: dâhi, bütün bir topluluğun biriktirdiği yakıtı tutuşturur — birlikte mümkün kılınan işi tamamlar."
+    ]
+   ]
+  ]
+ ],
+ "dialogue": [
+  [
+   "Reviewer: Your paper's central claim seems to overstate what the data actually show.\nAuthor: ----\nReviewer: That's a fairer characterisation. I'd suggest softening the abstract accordingly.",
+   [
+    "You're right that the wording is stronger than the evidence warrants; I'll qualify it.",
+    "The data prove my claim conclusively, so no change is needed.",
+    "I never made any claim at all in the paper.",
+    "The evidence is irrelevant to the argument I advanced.",
+    "My abstract already understates the findings considerably."
+   ],
+   "Hakemin 'daha adil bir tanım' demesi, yazarın iddianın kanıttan güçlü olduğunu kabul etmesine uyar."
+  ],
+  [
+   "Manager: I notice the projections assume growth we've never actually achieved.\nAnalyst: ----\nManager: Then let's present a conservative case alongside the optimistic one.",
+   [
+    "Fair point; perhaps I should model a more cautious scenario as well.",
+    "The projections are guaranteed, so no alternative is necessary.",
+    "We have always exceeded even these ambitious figures.",
+    "Growth assumptions have no bearing on the projections.",
+    "There is no optimistic case anywhere in the model."
+   ],
+   "Yöneticinin 'temkinli bir senaryo da sunalım' demesi, analistin daha ihtiyatlı model öneriyle kabulüne uyar."
+  ],
+  [
+   "Colleague: I'd hold off on announcing until the results are peer-reviewed.\nResearcher: ----\nColleague: Exactly. Premature publicity could damage our credibility.",
+   [
+    "You're right to be cautious; going public too soon would be a risk.",
+    "There's no reason to wait; let's announce it this afternoon.",
+    "Peer review is a pointless formality we can safely skip.",
+    "Our credibility could not possibly be affected either way.",
+    "The results have already been reviewed a dozen times."
+   ],
+   "Meslektaşın 'erken ilan güvenilirliğe zarar verir' demesi, araştırmacının temkinli davranmayı kabulüne uyar."
+  ],
+  [
+   "Editor: This chapter meanders; readers may lose the thread.\nWriter: ----\nEditor: Good. A tighter structure will let the argument breathe.",
+   [
+    "I take your point; I'll cut the digressions and sharpen the focus.",
+    "Digressions are the whole point, so I'll add several more.",
+    "Readers should simply try harder to follow along.",
+    "The chapter is already as concise as it could be.",
+    "There is no argument in the chapter to lose track of."
+   ],
+   "Editörün 'daha sıkı yapı' demesi, yazarın konu dışı kısımları kesme sözüne uyar."
+  ],
+  [
+   "Client: Frankly, the redesign feels like change for its own sake.\nDesigner: ----\nClient: I'd appreciate that. Show me what problem each change actually solves.",
+   [
+    "That's a fair challenge; let me walk you through the rationale for each element.",
+    "Change never needs any justification whatsoever.",
+    "You clearly don't understand good design at all.",
+    "Every choice was made purely on a whim, I admit.",
+    "The old design was flawless and should have stayed."
+   ],
+   "Müşterinin 'her değişiklik hangi sorunu çözüyor göster' demesi, tasarımcının gerekçe sunma teklifine uyar."
+  ],
+  [
+   "Supervisor: You seem to have taken on far more than one person can manage.\nIntern: ----\nSupervisor: Sensible. Let's decide together which tasks to hand off.",
+   [
+    "You're right; I should delegate some of this before it slips.",
+    "I can easily handle three times this workload alone.",
+    "There is really nothing on my plate at the moment.",
+    "Delegating would only make everything much worse.",
+    "I prefer to let every deadline pass quietly."
+   ],
+   "Amirin 'birlikte hangi işleri devredeceğimize karar verelim' demesi, stajyerin devretme gereğini kabulüne uyar."
+  ],
+  [
+   "Historian: Your thesis leans heavily on a single, contested source.\nStudent: ----\nHistorian: Good instinct. Corroboration will make the argument far more robust.",
+   [
+    "I see the vulnerability; I'll seek independent sources to support it.",
+    "One source is always sufficient for any historical claim.",
+    "The source is beyond dispute, so nothing more is needed.",
+    "I'd rather remove all sources than add any more.",
+    "There are no other sources on this period in existence."
+   ],
+   "Tarihçinin 'doğrulama savı güçlendirir' demesi, öğrencinin bağımsız kaynak arama sözüne uyar."
+  ],
+  [
+   "Referee: The methods section omits how the controls were selected.\nAuthor: ----\nReferee: That detail is essential for anyone hoping to replicate the study.",
+   [
+    "You're right; I'll add a full description of the selection procedure.",
+    "How controls were chosen is entirely irrelevant to readers.",
+    "Replication is not something we should encourage at all.",
+    "The methods section is already exhaustively detailed.",
+    "There were no controls used in the study whatsoever."
+   ],
+   "Hakemin 'tekrar için bu ayrıntı şart' demesi, yazarın seçim prosedürünü ekleme sözüne uyar."
+  ],
+  [
+   "Mentor: You dismiss the opposing view rather than engaging with it.\nWriter: ----\nMentor: Precisely. A strong essay anticipates its strongest objections.",
+   [
+    "Fair criticism; I'll address the best version of the counterargument.",
+    "The opposing view is too foolish to deserve engagement.",
+    "My essay has no opponents worth mentioning at all.",
+    "Anticipating objections only weakens an argument.",
+    "I already refuted every possible objection twice."
+   ],
+   "Danışmanın 'güçlü deneme en güçlü itirazları öngörür' demesi, yazarın karşı görüşü ele alma sözüne uyar."
+  ],
+  [
+   "Director: The budget looks optimistic on the revenue side.\nProducer: ----\nDirector: Let's build in a margin so a shortfall won't sink us.",
+   [
+    "You're right to be wary; I'll add a buffer for weaker sales.",
+    "Revenue is certain, so no margin is ever required.",
+    "We should assume even higher revenue than this.",
+    "A shortfall is simply impossible under any scenario.",
+    "There is no revenue line in this budget at all."
+   ],
+   "Yönetmenin 'açık bizi batırmasın diye pay bırakalım' demesi, yapımcının tampon ekleme sözüne uyar."
+  ],
+  [
+   "Peer: Isn't your conclusion a little too neat given how messy the findings are?\nScientist: ----\nPeer: I'd trust the paper more for that honesty.",
+   [
+    "You have a point; I'll acknowledge the anomalies rather than smoothing them over.",
+    "The findings are perfectly tidy, so the conclusion fits.",
+    "Anomalies should always be quietly removed from data.",
+    "A messy conclusion would only confuse the reader.",
+    "There were no irregularities in the findings at all."
+   ],
+   "Akranın 'bu dürüstlük için gazeteye daha çok güvenirdim' demesi, bilim insanının anormallikleri kabul etme sözüne uyar."
+  ],
+  [
+   "Advisor: You're treating a correlation as though it proved causation.\nStudent: ----\nAdvisor: Good. Then frame it as an association pending further study.",
+   [
+    "You're right; I'll avoid implying that one factor causes the other.",
+    "A correlation always establishes causation beyond doubt.",
+    "The distinction you mention is purely academic.",
+    "Causation is far too cautious a claim to bother with.",
+    "There is no correlation in my data to begin with."
+   ],
+   "Danışmanın 'ileri çalışmaya dek ilişki olarak çerçevele' demesi, öğrencinin nedensellik imasından kaçınma sözüne uyar."
+  ],
+  [
+   "Chair: The proposal's benefits are clear, but who bears the costs?\nMember: ----\nChair: Then we must ensure the burden doesn't fall on those least able to bear it.",
+   [
+    "A fair question; the costs would land disproportionately on low-income households.",
+    "There are no costs attached to the proposal at all.",
+    "Whoever bears the costs is of no concern to us.",
+    "The benefits alone are all that ever matter here.",
+    "Everyone benefits equally and no one pays anything."
+   ],
+   "Başkanın 'yük en zayıfların üzerine düşmesin' demesi, üyenin maliyetin düşük gelirlilere bineceğini belirtmesine uyar."
+  ],
+  [
+   "Coach: You're technically flawless but you play without conviction.\nAthlete: ----\nCoach: That's what I want to hear. Skill means little without belief.",
+   [
+    "You're right; I've been holding back, and I'll commit fully from now on.",
+    "My technique alone guarantees victory every time.",
+    "Conviction has nothing to do with performance.",
+    "I play with far too much conviction already.",
+    "There is no room left for me to improve at all."
+   ],
+   "Antrenörün 'inanç olmadan yetenek az şey ifade eder' demesi, sporcunun tam bağlanma sözüne uyar."
+  ],
+  [
+   "Examiner: Your answer is accurate but doesn't engage with why the question was asked.\nCandidate: ----\nExaminer: Exactly. Show me the reasoning, not just the result.",
+   [
+    "I understand; I should explain the principle behind the answer.",
+    "The correct result is the only thing that matters.",
+    "Reasoning is a waste of the examiner's time.",
+    "My answer needs no explanation of any kind.",
+    "There was no question underlying the problem at all."
+   ],
+   "Sınavcının 'sadece sonucu değil akıl yürütmeyi göster' demesi, adayın ilkeyi açıklama gereğini kabulüne uyar."
+  ],
+  [
+   "Client: The contract's language seems to favour your firm heavily.\nLawyer: ----\nClient: I'd feel far more comfortable with balanced terms.",
+   [
+    "That's a reasonable concern; let's revise the clauses to be more even-handed.",
+    "The language favours no one and cannot be changed.",
+    "Contracts are meant to favour one side entirely.",
+    "You should simply sign it without reading further.",
+    "There is no language in the contract at all."
+   ],
+   "Müşterinin 'dengeli şartlarla rahat ederim' demesi, avukatın maddeleri daha adil düzenleme teklifine uyar."
+  ],
+  [
+   "Curator: Displaying the artefact without context risks misleading visitors.\nDesigner: ----\nCurator: Good. A short panel explaining its origins would prevent that.",
+   [
+    "You're right; I'll add interpretive material alongside the piece.",
+    "Context only distracts from the object's beauty.",
+    "Visitors prefer to be misled, in my experience.",
+    "The artefact explains itself perfectly well alone.",
+    "There is no context available for this object."
+   ],
+   "Küratörün 'kökenini açıklayan kısa pano bunu önler' demesi, tasarımcının yorumlayıcı içerik ekleme sözüne uyar."
+  ],
+  [
+   "Founder: Investors love the vision but keep asking about the path to profit.\nAdvisor: ----\nFounder: Then let's map out a realistic timeline to break even.",
+   [
+    "That's the crux; you need a credible route to profitability.",
+    "Profit is irrelevant when the vision is this strong.",
+    "Investors should stop asking such trivial questions.",
+    "There is no path to profit and there never will be.",
+    "The company is already wildly profitable, so relax."
+   ],
+   "Kurucunun 'gerçekçi başabaş zaman çizelgesi çıkaralım' demesi, danışmanın kâra giden inandırıcı yol gereğini belirtmesine uyar."
+  ],
+  [
+   "Teacher: Your essay asserts a lot but demonstrates very little.\nStudent: ----\nTeacher: Right. Every claim needs evidence standing behind it.",
+   [
+    "I see; I'll support each assertion with concrete examples.",
+    "Assertions are far more persuasive without any evidence.",
+    "Demonstrating things only bores the reader.",
+    "My essay demonstrates everything it asserts already.",
+    "There are no assertions in my essay to support."
+   ],
+   "Öğretmenin 'her iddianın arkasında kanıt olmalı' demesi, öğrencinin somut örnek ekleme sözüne uyar."
+  ],
+  [
+   "Editor: The opening buries your most interesting idea three pages in.\nWriter: ----\nEditor: Exactly. Lead with the hook and let the rest follow.",
+   [
+    "Good catch; I'll move the key idea up to the very first lines.",
+    "The most interesting idea belongs at the very end.",
+    "Readers enjoy hunting for the point themselves.",
+    "My opening already states the idea immediately.",
+    "There is no interesting idea anywhere in the piece."
+   ],
+   "Editörün 'kancayla başla' demesi, yazarın ana fikri en başa taşıma sözüne uyar."
+  ],
+  [
+   "Investor: Your risk assessment doesn't mention the regulatory threat at all.\nEntrepreneur: ----\nInvestor: Then account for it, even if you judge it unlikely.",
+   [
+    "You're right to flag it; I'll add a section on regulatory exposure.",
+    "Regulation poses no conceivable threat to us.",
+    "Risks are best left entirely undocumented.",
+    "The assessment covers regulation in exhaustive detail.",
+    "There are no regulations governing our industry."
+   ],
+   "Yatırımcının 'düşük ihtimalli olsa da hesaba kat' demesi, girişimcinin düzenleme riski bölümü ekleme sözüne uyar."
+  ],
+  [
+   "Director: The ending resolves everything a little too tidily.\nScreenwriter: ----\nDirector: Good. A touch of ambiguity would linger with the audience.",
+   [
+    "I agree; I'll leave one thread deliberately unresolved.",
+    "Tidy endings are the only kind worth writing.",
+    "Ambiguity merely irritates every viewer.",
+    "The ending is already impossibly ambiguous.",
+    "There is no ending in the script as yet."
+   ],
+   "Yönetmenin 'biraz belirsizlik akılda kalır' demesi, senaristin bir ipucunu bilinçli çözümsüz bırakma sözüne uyar."
+  ],
+  [
+   "Supervisor: Your data are impressive, but the conclusion goes beyond them.\nResearcher: ----\nSupervisor: Yes. Claim only what the evidence can actually bear.",
+   [
+    "Point taken; I'll rein the conclusion back to what the data support.",
+    "The conclusion should always exceed the evidence.",
+    "Data are a mere formality one may safely ignore.",
+    "My conclusion stays well within the evidence already.",
+    "There are no data underpinning the conclusion at all."
+   ],
+   "Amirin 'sadece kanıtın taşıyabildiğini iddia et' demesi, araştırmacının sonucu veriyle sınırlama sözüne uyar."
+  ],
+  [
+   "Panelist: You frame this as a binary choice, but surely there's a middle path.\nSpeaker: ----\nPanelist: That's more like it. Few real dilemmas are truly either-or.",
+   [
+    "Fair enough; I oversimplified, and there are indeed intermediate options.",
+    "It is strictly one or the other, with nothing between.",
+    "Middle paths are for those who cannot decide.",
+    "I never presented this as a binary at all.",
+    "There is no choice to be made in the first place."
+   ],
+   "Panelistin 'çok az ikilem gerçekten ya-ya da'dır' demesi, konuşmacının ara seçenekleri kabulüne uyar."
+  ]
+ ],
+ "restatement": [
+  [
+   "'The reform was less a solution than a postponement of the reckoning.' — en yakın anlam:",
+   [
+    "The reform delayed the problem rather than solving it.",
+    "The reform solved the problem more effectively than expected.",
+    "The reform was both a solution and a lasting fix.",
+    "The reform accelerated the arrival of the reckoning.",
+    "The reform eliminated the need for any reckoning."
+   ],
+   "'less A than B' = A'dan çok B; çözüm değil erteleme."
+  ],
+  [
+   "'Compelling as the argument is, it rests on an unexamined premise.' — en yakın anlam:",
+   [
+    "Although the argument is persuasive, its underlying assumption has not been scrutinised.",
+    "The argument is unpersuasive because its premise is sound.",
+    "The argument's premise has been thoroughly examined and confirmed.",
+    "Because the argument is compelling, it needs no premise.",
+    "The argument rests on nothing at all, compelling or not."
+   ],
+   "'Compelling as it is' = ne kadar ikna edici olsa da; öncül sorgulanmamış."
+  ],
+  [
+   "'Far from being resolved, the controversy has only intensified.' — en yakın anlam:",
+   [
+    "The controversy has grown worse rather than being settled.",
+    "The controversy was quietly and completely resolved.",
+    "The controversy faded away almost immediately.",
+    "Resolving the controversy made it more intense.",
+    "The controversy never existed in the first place."
+   ],
+   "'Far from ... resolved ... intensified' = çözülmek şöyle dursun şiddetlendi."
+  ],
+  [
+   "'She was reluctant to commit until the terms were spelled out in full.' — en yakın anlam:",
+   [
+    "She hesitated to agree before all the terms were made explicit.",
+    "She agreed eagerly regardless of the terms.",
+    "She committed immediately without reading the terms.",
+    "She refused any agreement even after seeing the terms.",
+    "She insisted the terms remain deliberately vague."
+   ],
+   "'reluctant to commit until ... spelled out' = tüm şartlar netleşene dek çekingen."
+  ],
+  [
+   "'The policy's success came at a cost few had anticipated.' — en yakın anlam:",
+   [
+    "The policy succeeded, but with unexpected drawbacks.",
+    "The policy failed for reasons everyone had foreseen.",
+    "The policy succeeded without any cost whatsoever.",
+    "The policy's cost was exactly as predicted.",
+    "The policy neither succeeded nor cost anything."
+   ],
+   "başarı beklenmedik bir bedelle geldi."
+  ],
+  [
+   "'He is not so much talented as extraordinarily persistent.' — en yakın anlam:",
+   [
+    "His persistence, more than his talent, accounts for his success.",
+    "He is far more talented than he is persistent.",
+    "He is neither talented nor persistent in any way.",
+    "His talent alone explains all of his achievements.",
+    "He is equally talented and persistent in every respect."
+   ],
+   "'not so much A as B' = A'dan çok B (yetenekten çok azim)."
+  ],
+  [
+   "'The evidence, though suggestive, falls short of proof.' — en yakın anlam:",
+   [
+    "The evidence hints at a conclusion but does not establish it.",
+    "The evidence conclusively proves the point.",
+    "The evidence suggests nothing and proves everything.",
+    "The evidence is irrelevant to the conclusion.",
+    "The evidence exceeds what any proof would require."
+   ],
+   "'suggestive ... falls short of proof' = ipucu verir ama kanıtlamaz."
+  ],
+  [
+   "'Only in hindsight did the warning signs become obvious.' — en yakın anlam:",
+   [
+    "The signs seemed clear only after events had unfolded.",
+    "The signs were perfectly obvious from the very start.",
+    "There were no warning signs at any point.",
+    "The signs became less clear as time passed.",
+    "Everyone recognised the signs well in advance."
+   ],
+   "'Only in hindsight' = ancak sonradan/geriye bakınca."
+  ],
+  [
+   "'The report stops short of accusing anyone by name.' — en yakın anlam:",
+   [
+    "The report avoids explicitly naming those responsible.",
+    "The report names every guilty party directly.",
+    "The report accuses everyone without exception.",
+    "The report clears all individuals of any blame.",
+    "The report refuses to discuss responsibility at all."
+   ],
+   "'stops short of accusing' = suçlamaya kadar gitmez/isim vermez."
+  ],
+  [
+   "'What the plan promised in ambition, it lacked in feasibility.' — en yakın anlam:",
+   [
+    "The plan was ambitious but impractical.",
+    "The plan was both ambitious and eminently practical.",
+    "The plan was modest yet perfectly workable.",
+    "The plan lacked ambition but was easy to execute.",
+    "The plan was neither ambitious nor unworkable."
+   ],
+   "'promised in X, lacked in Y' = X vaat etti Y'de eksikti (hırslı ama uygulanamaz)."
+  ],
+  [
+   "'His silence spoke louder than any denial could have.' — en yakın anlam:",
+   [
+    "His refusal to respond was more telling than a denial.",
+    "His loud denial convinced everyone of his innocence.",
+    "His silence meant nothing to anyone present.",
+    "He denied the charge more forcefully than expected.",
+    "His words were far more revealing than his silence."
+   ],
+   "'silence spoke louder than any denial' = sessizliği her inkârdan çok şey anlattı."
+  ],
+  [
+   "'The theory gained currency despite scant supporting evidence.' — en yakın anlam:",
+   [
+    "The theory became popular even though little backed it up.",
+    "The theory spread because of overwhelming evidence.",
+    "The theory was rejected for lack of any support.",
+    "Abundant evidence made the theory widely accepted.",
+    "The theory never attracted any following at all."
+   ],
+   "'gained currency despite scant evidence' = az kanıta rağmen yaygınlaştı."
+  ],
+  [
+   "'Prudent though the decision was, it satisfied no one.' — en yakın anlam:",
+   [
+    "The decision was sensible yet pleased nobody.",
+    "The decision was reckless and pleased everyone.",
+    "The decision was wise and universally welcomed.",
+    "The decision was foolish but widely applauded.",
+    "The decision was both imprudent and unpopular."
+   ],
+   "'Prudent though it was' = sağduyulu olsa da; kimseyi memnun etmedi."
+  ],
+  [
+   "'The measure treats the symptom while ignoring the cause.' — en yakın anlam:",
+   [
+    "The measure addresses the effects but not the underlying source.",
+    "The measure eliminates the root cause entirely.",
+    "The measure ignores both cause and symptom.",
+    "The measure cures the disease at its very source.",
+    "The measure addresses the cause but not the symptom."
+   ],
+   "belirtiyi tedavi eder, sebebi görmezden gelir."
+  ],
+  [
+   "'The two positions are less opposed than they first appear.' — en yakın anlam:",
+   [
+    "On closer inspection, the positions have more in common than expected.",
+    "The positions are even more contradictory than they seem.",
+    "The positions are identical in every conceivable way.",
+    "The positions cannot be reconciled under any circumstances.",
+    "The positions share nothing at all upon examination."
+   ],
+   "'less opposed than they first appear' = göründüğünden daha az karşıt."
+  ],
+  [
+   "'Had he heeded the advice, the outcome might have differed.' — en yakın anlam:",
+   [
+    "If he had followed the advice, things could have turned out otherwise.",
+    "Because he followed the advice, the outcome was fixed.",
+    "He ignored advice that would have changed nothing.",
+    "The advice was heeded, yet nothing changed.",
+    "No advice could ever have altered the outcome."
+   ],
+   "'Had he heeded ... might have differed' = 3. tip; dinleseydi farklı olabilirdi."
+  ],
+  [
+   "'The account is remarkable for its restraint.' — en yakın anlam:",
+   [
+    "What stands out is how understated the account is.",
+    "The account is notable for its excessive drama.",
+    "The account is remarkable for its wild exaggeration.",
+    "The account is memorable for its total lack of control.",
+    "Nothing about the account is worthy of note."
+   ],
+   "'remarkable for its restraint' = ölçülülüğüyle dikkat çeker."
+  ],
+  [
+   "'The reforms benefited the many at the expense of a privileged few.' — en yakın anlam:",
+   [
+    "The reforms helped the majority while costing a favoured minority.",
+    "The reforms harmed the majority to enrich a few.",
+    "The reforms benefited everyone without any cost.",
+    "The reforms favoured the privileged over the many.",
+    "The reforms cost the many and spared the few."
+   ],
+   "'the many at the expense of a privileged few' = çoğunluğa yaradı, ayrıcalıklı azınlığın pahasına."
+  ],
+  [
+   "'Its influence, once immense, has waned considerably.' — en yakın anlam:",
+   [
+    "It was once highly influential but is much less so now.",
+    "Its influence has grown steadily over the years.",
+    "It has always been entirely without influence.",
+    "Its influence remains as immense as ever.",
+    "It only recently became enormously influential."
+   ],
+   "'once immense ... has waned' = eskiden büyük etkisi azaldı."
+  ],
+  [
+   "'The proposal is sound in theory but unworkable in practice.' — en yakın anlam:",
+   [
+    "The idea is reasonable on paper yet cannot be implemented.",
+    "The idea is flawed in theory but works in practice.",
+    "The idea is both theoretically and practically perfect.",
+    "The idea works everywhere except on paper.",
+    "The idea is neither reasonable nor implementable."
+   ],
+   "'sound in theory but unworkable in practice' = teoride mantıklı, uygulamada işlemez."
+  ],
+  [
+   "'She conceded the point without abandoning her position.' — en yakın anlam:",
+   [
+    "She acknowledged the argument yet maintained her overall stance.",
+    "She abandoned her position the moment she was challenged.",
+    "She rejected the point and changed her position.",
+    "She refused to concede anything at any stage.",
+    "She adopted her opponent's position entirely."
+   ],
+   "'conceded ... without abandoning her position' = noktayı kabul etti ama duruşunu bırakmadı."
+  ],
+  [
+   "'The findings, while intriguing, demand cautious interpretation.' — en yakın anlam:",
+   [
+    "The results are interesting but should be read carefully.",
+    "The results are dull and require no interpretation.",
+    "The results should be accepted without any caution.",
+    "The results are so clear that caution is pointless.",
+    "The results warrant reckless and hasty conclusions."
+   ],
+   "'while intriguing, demand cautious interpretation' = ilginç ama temkinli yorumlanmalı."
+  ],
+  [
+   "'No sooner had one crisis passed than another erupted.' — en yakın anlam:",
+   [
+    "A new crisis broke out immediately after the last one ended.",
+    "The crises occurred years apart from one another.",
+    "Only a single crisis ever occurred at all.",
+    "Each crisis was resolved long before the next.",
+    "The crises overlapped and never actually ended."
+   ],
+   "'No sooner ... than' = biri geçer geçmez diğeri patlak verdi."
+  ],
+  [
+   "'The verdict rested on reasoning many jurists found dubious.' — en yakın anlam:",
+   [
+    "The decision was based on logic that many legal experts doubted.",
+    "The decision relied on reasoning all jurists endorsed.",
+    "The decision was reached without any reasoning at all.",
+    "No jurist ever questioned the verdict's logic.",
+    "The reasoning was universally praised as flawless."
+   ],
+   "'reasoning many jurists found dubious' = birçok hukukçunun kuşkulu bulduğu akıl yürütme."
+  ],
+  [
+   "'The essay raises more questions than it purports to answer.' — en yakın anlam:",
+   [
+    "The essay leaves open more issues than it claims to settle.",
+    "The essay answers every question it raises.",
+    "The essay poses no questions whatsoever.",
+    "The essay settles far more than it asks.",
+    "The essay avoids both questions and answers."
+   ],
+   "'raises more questions than it ... answer' = cevapladığından çok soru doğurur."
+  ],
+  [
+   "'For all its sophistication, the model failed the simplest test.' — en yakın anlam:",
+   [
+    "Despite being highly sophisticated, the model failed a basic test.",
+    "Because it was sophisticated, the model passed easily.",
+    "The model was crude yet passed every test.",
+    "The model succeeded precisely because it was simple.",
+    "The model neither was sophisticated nor was tested."
+   ],
+   "'For all its sophistication ... failed' = tüm inceliğine rağmen basit testte kaldı."
+  ],
+  [
+   "'The author withholds judgement, letting the facts speak.' — en yakın anlam:",
+   [
+    "The author refrains from opinion and presents the facts plainly.",
+    "The author imposes strong opinions on every fact.",
+    "The author suppresses the facts to force a verdict.",
+    "The author judges harshly before any facts appear.",
+    "The author ignores the facts in favour of opinion."
+   ],
+   "'withholds judgement, letting the facts speak' = yargıyı esirger, olgular konuşsun."
+  ],
+  [
+   "'Its appeal lies precisely in its refusal to simplify.' — en yakın anlam:",
+   [
+    "It is attractive exactly because it does not oversimplify.",
+    "It appeals because it reduces everything to simple terms.",
+    "Its refusal to simplify makes it wholly unappealing.",
+    "It simplifies so thoroughly that it loses all appeal.",
+    "Its appeal has nothing to do with simplification."
+   ],
+   "'appeal lies ... in its refusal to simplify' = cazibesi basitleştirmeyi reddetmesinde."
+  ],
+  [
+   "'The strategy succeeded, though not for the reasons intended.' — en yakın anlam:",
+   [
+    "The strategy worked, but because of unforeseen factors.",
+    "The strategy failed for exactly the reasons expected.",
+    "The strategy worked precisely as its authors planned.",
+    "The strategy succeeded for no discernible reason.",
+    "The strategy neither succeeded nor was intended to."
+   ],
+   "'succeeded, though not for the reasons intended' = işe yaradı ama amaçlanan nedenlerle değil."
+  ],
+  [
+   "'The book is exhaustive without ever being exhausting.' — en yakın anlam:",
+   [
+    "The book is thorough yet remains engaging to read.",
+    "The book is superficial and tiring throughout.",
+    "The book covers little but wears the reader out.",
+    "The book is both incomplete and dull.",
+    "The book exhausts the reader despite its brevity."
+   ],
+   "'exhaustive without being exhausting' = kapsamlı ama yorucu değil."
+  ]
+ ],
+ "paracomp": [
+  [
+   "The placebo effect complicates any evaluation of a new treatment. Patients who believe they are receiving genuine medicine often report real improvements, even when given an inert substance. ---- Only by comparing the drug against a placebo can researchers isolate its true pharmacological effect.",
+   [
+    "It is this very expectation that clinical trials are designed to control for.",
+    "For this reason, placebos are now banned from all medical research.",
+    "Fortunately, belief has no measurable effect on the human body.",
+    "Consequently, testing a drug against a placebo is entirely pointless.",
+    "In practice, patients can always tell which treatment they received."
+   ],
+   "Sonraki cümle placebo ile karşılaştırmayı vurgular; boşlukta bu beklentinin kontrol edilmesi gerektiği gelir."
+  ],
+  [
+   "Historians once portrayed the Industrial Revolution as an abrupt rupture with the past. More recent scholarship, however, tells a subtler story. ---- Seen this way, the 'revolution' was less an explosion than a long, uneven acceleration.",
+   [
+    "Change, it turns out, had been gathering quietly for generations beforehand.",
+    "In fact, the transformation happened overnight and without warning.",
+    "There is now broad agreement that nothing changed at all.",
+    "The period is best understood as a single, instantaneous event.",
+    "No evidence of any gradual development has ever been found."
+   ],
+   "'Bu şekilde bakılınca patlama değil uzun hızlanma' cümlesi, boşlukta değişimin kuşaklar boyu birikmiş olduğunu ister."
+  ],
+  [
+   "Language shapes thought in ways we rarely notice. Speakers of different languages, asked to describe the same event, will often emphasise different features of it. ---- Whether this reflects a deep influence on cognition, or merely a habit of expression, remains fiercely debated.",
+   [
+    "Such patterns suggest that grammar quietly directs our attention.",
+    "This proves conclusively that language has no effect on thought.",
+    "Clearly, all languages describe events in exactly the same way.",
+    "As a result, translation between languages is effortless.",
+    "Fortunately, speakers of every language think identically."
+   ],
+   "Sonraki cümle 'bilişe derin etki mi yoksa ifade alışkanlığı mı' tartışmasını açar; boşluk dil kalıplarının dikkati yönlendirdiğini önerir."
+  ],
+  [
+   "Economists have long assumed that people act to maximise their own advantage. Yet experiments repeatedly reveal behaviour this model cannot explain. ---- These findings have forced a rethinking of what 'rational' choice actually means.",
+   [
+    "People, it seems, will often sacrifice profit for the sake of fairness.",
+    "In every experiment, participants behaved with perfect selfishness.",
+    "The model, reassuringly, predicts human behaviour flawlessly.",
+    "No experiment has ever contradicted the standard assumption.",
+    "Fairness, the evidence shows, plays no role in any decision."
+   ],
+   "'Rasyonel seçimin ne demek olduğunu yeniden düşündürdü' cümlesi, boşlukta insanların adalet için kârdan feragat ettiğini ister."
+  ],
+  [
+   "Coral reefs are often described as the rainforests of the sea, and the comparison is apt. Both teem with life far out of proportion to the resources available. ---- This paradox — abundance amid scarcity — is one of the great puzzles of ecology.",
+   [
+    "Both flourish, remarkably, in waters and soils remarkably poor in nutrients.",
+    "Both, unsurprisingly, occupy the richest environments on the planet.",
+    "Neither supports any significant diversity of living things.",
+    "Both owe their existence to an overwhelming supply of nutrients.",
+    "In fact, the two ecosystems have nothing whatsoever in common."
+   ],
+   "'Kıtlık içinde bolluk paradoksu' cümlesi, boşlukta ikisinin de besince fakir ortamlarda geliştiğini ister."
+  ],
+  [
+   "The invention of photography was expected to spell the end of painting. Why labour over a canvas when a camera could capture reality in an instant? ---- Freed from the burden of mere resemblance, painters turned instead to colour, emotion and abstraction.",
+   [
+    "Instead, the new technology liberated art from the duty of realism.",
+    "Predictably, painting vanished within a single generation.",
+    "As feared, no artist ever picked up a brush again.",
+    "Photography, it turned out, could not capture anything at all.",
+    "Painters simply began imitating photographs ever more closely."
+   ],
+   "'Yalnızca benzerlik yükünden kurtulan ressamlar' cümlesi, boşlukta fotoğrafın sanatı gerçekçilik görevinden özgürleştirdiğini ister."
+  ],
+  [
+   "We tend to trust our memories as faithful recordings of the past. Psychology, however, paints a less flattering picture. ---- Each time we recall an event, we subtly reconstruct it, and the reconstruction can drift ever further from the truth.",
+   [
+    "Memory, research shows, is less a recording than an act of retelling.",
+    "In reality, human memory preserves every detail perfectly.",
+    "Fortunately, recollection never alters the original event.",
+    "Memories, it is now clear, cannot be changed once formed.",
+    "The past, our minds assure us, is stored with total accuracy."
+   ],
+   "'Her hatırlayışta yeniden kurarız ve gerçekten uzaklaşabilir' cümlesi, boşlukta belleğin kayıttan çok yeniden anlatma olduğunu ister."
+  ],
+  [
+   "Cities have always drawn people with the promise of opportunity. Yet the same density that fuels innovation also breeds congestion, pollution and inequality. ---- The challenge for planners is to preserve the first while taming the second.",
+   [
+    "The very features that make cities dynamic also make them difficult to live in.",
+    "Density, thankfully, produces only benefits and never drawbacks.",
+    "Cities offer opportunity without any accompanying cost.",
+    "Innovation and congestion are wholly unrelated phenomena.",
+    "No city has ever suffered from pollution or inequality."
+   ],
+   "'Birincisini koruyup ikincisini dizginlemek' cümlesi, boşlukta kenti canlı kılan şeylerin aynı zamanda yaşamı zorlaştırdığını ister."
+  ],
+  [
+   "Scientific progress is often imagined as a steady accumulation of facts. The reality is messier. ---- Occasionally, an anomaly that stubbornly resists explanation topples an entire framework and forces the field to begin anew.",
+   [
+    "Long-held theories can persist for years despite mounting contradictions.",
+    "Facts, once established, are never again called into question.",
+    "Every new observation slots neatly into existing theory.",
+    "Anomalies are always dismissed and never change anything.",
+    "Frameworks in science are, in truth, utterly immovable."
+   ],
+   "'Bazen açıklanamayan bir anomali çerçeveyi devirir' cümlesi, boşlukta köklü teorilerin çelişkilere rağmen sürebildiğini ister."
+  ],
+  [
+   "The notion that we use only ten per cent of our brains is remarkably persistent. It is also entirely false. ---- Far from lying dormant, virtually every region is active at some point in an ordinary day.",
+   [
+    "Brain imaging reveals activity distributed across the whole organ.",
+    "Studies confirm that ninety per cent of the brain does nothing.",
+    "Neuroscientists have never examined the human brain at all.",
+    "Most of the brain, it turns out, is indeed permanently idle.",
+    "The myth, surprisingly, has been proven completely accurate."
+   ],
+   "'Atıl kalmak şöyle dursun her bölge etkin' cümlesi, boşlukta görüntülemenin tüm organda etkinlik gösterdiğini ister."
+  ],
+  [
+   "Democracies depend on an informed public, yet information alone is not enough. Citizens are now deluged with more of it than ever before. ---- The scarce resource, increasingly, is not information but the attention and judgement needed to make sense of it.",
+   [
+    "Abundance, paradoxically, can be as disabling as scarcity once was.",
+    "More information invariably produces wiser collective decisions.",
+    "An excess of facts guarantees a well-functioning democracy.",
+    "Citizens today suffer from a chronic shortage of information.",
+    "Judgement, thankfully, requires no attention whatsoever."
+   ],
+   "'Kıt kaynak bilgi değil, onu anlamlandıracak dikkat ve yargı' cümlesi, boşlukta bolluğun kıtlık kadar felç edici olabileceğini ister."
+  ],
+  [
+   "Antibiotics rank among the most transformative discoveries in medicine. Their overuse, however, has begun to erode their power. ---- Each unnecessary prescription hastens the day when these drugs may no longer work at all.",
+   [
+    "Bacteria exposed repeatedly to a drug can evolve resistance to it.",
+    "Bacteria, fortunately, are entirely incapable of adapting.",
+    "Overuse, studies show, actually strengthens each antibiotic.",
+    "Resistance is a myth with no basis in observed fact.",
+    "Antibiotics become more effective the more they are used."
+   ],
+   "'Her gereksiz reçete işe yaramayacakları günü yaklaştırır' cümlesi, boşlukta bakterilerin direnç geliştirebildiğini ister."
+  ],
+  [
+   "Translators face an impossible task with every text they touch. A word rich in association in one language may have no true counterpart in another. ---- To translate, then, is inevitably to choose what to preserve and what, reluctantly, to let go.",
+   [
+    "Something is almost always lost in the passage between tongues.",
+    "A perfect, loss-free rendering is easily achieved every time.",
+    "Languages, being identical, pose no difficulty for translation.",
+    "Nothing meaningful is ever lost when a text is translated.",
+    "Every word has an exact equivalent in every other language."
+   ],
+   "'Çevirmek neyi koruyup neyi bırakacağını seçmektir' cümlesi, boşlukta diller arası geçişte bir şeyin hep kaybolduğunu ister."
+  ],
+  [
+   "We often assume that giving people more choices makes them happier. Beyond a point, the opposite may hold. ---- Faced with dozens of options, shoppers frequently freeze, defer the decision, or walk away dissatisfied with whatever they pick.",
+   [
+    "An abundance of alternatives can paralyse rather than empower.",
+    "More options reliably lead to swifter, happier decisions.",
+    "Choice, in any quantity, has no effect on satisfaction.",
+    "Shoppers always prefer the largest possible selection.",
+    "Too few choices are the only source of consumer regret."
+   ],
+   "'Onlarca seçenekle donup kalır' cümlesi, boşlukta seçenek bolluğunun güçlendirmek yerine felç edebileceğini ister."
+  ]
+ ],
+ "irrelevant": [
+  [
+   [
+    "The rise of remote work has reshaped the modern city.",
+    "With fewer commuters, demand for central office space has fallen.",
+    "Some firms have downsized their headquarters dramatically.",
+    "Suburban towns, meanwhile, have seen a surge in daytime activity.",
+    "The average office desk is roughly seventy centimetres high."
+   ],
+   4,
+   "İlk dördü uzaktan çalışmanın kente etkisini işler; 5. cümle masa yüksekliği ilgisiz bir teknik ayrıntı."
+  ],
+  [
+   [
+    "Bioluminescence allows certain organisms to produce their own light.",
+    "Deep-sea creatures use it to lure prey or confuse predators.",
+    "Fireflies, on land, employ it to attract mates.",
+    "The chemical reaction involved is remarkably efficient.",
+    "Sunlight is the primary energy source for most plants."
+   ],
+   4,
+   "Konu biyolüminesans; 5. cümle güneş ışığı ve fotosentez ilgisiz."
+  ],
+  [
+   [
+    "The novel's unreliable narrator forces readers to question every claim.",
+    "Small inconsistencies hint that his account cannot be trusted.",
+    "Only near the end does the full extent of his deception emerge.",
+    "This technique keeps the reader in a state of productive doubt.",
+    "The book was printed on unusually thick, cream-coloured paper."
+   ],
+   4,
+   "İlk dördü güvenilmez anlatıcı tekniğini işler; 5. cümle kâğıt cinsi ilgisiz."
+  ],
+  [
+   [
+    "Central banks adjust interest rates to steer the wider economy.",
+    "Raising rates tends to cool spending and curb inflation.",
+    "Lowering them can stimulate borrowing and investment.",
+    "The timing of such moves is notoriously difficult to judge.",
+    "Many banks now offer mobile apps for everyday transactions."
+   ],
+   4,
+   "Konu faiz politikası; 5. cümle mobil bankacılık uygulamaları ilgisiz."
+  ],
+  [
+   [
+    "Vaccines work by training the immune system to recognise a threat.",
+    "They expose the body to a harmless fragment of a pathogen.",
+    "The body then produces antibodies ready for a real infection.",
+    "This 'memory' can last for years or even a lifetime.",
+    "The word 'vaccine' derives from the Latin term for cow."
+   ],
+   4,
+   "İlk dördü aşının işleyişini anlatır; 5. cümle kelimenin kökeni konudan sapan bir dilbilim notu."
+  ],
+  [
+   [
+    "Migratory birds navigate across thousands of kilometres with astonishing accuracy.",
+    "Some appear to sense the Earth's magnetic field.",
+    "Others rely on the position of the sun and stars.",
+    "Landmarks such as coastlines may also guide their journeys.",
+    "Birdsong is most intense during the early hours of the morning."
+   ],
+   4,
+   "Konu göçmen kuşların yön bulması; 5. cümle kuş ötüşünün zamanı ilgisiz."
+  ],
+  [
+   [
+    "The gig economy promises workers flexibility and independence.",
+    "Yet it often withholds the protections of traditional employment.",
+    "Many gig workers lack sick pay, pensions or job security.",
+    "Regulators are still struggling to define their legal status.",
+    "Traffic in most large cities peaks twice each weekday."
+   ],
+   4,
+   "İlk dördü gig ekonomisinin işçi haklarını işler; 5. cümle trafik yoğunluğu ilgisiz."
+  ],
+  [
+   [
+    "Sourdough bread relies on a living culture of wild yeast and bacteria.",
+    "This culture must be fed regularly to remain active.",
+    "Fermentation gives the bread its characteristic tang.",
+    "The process is slower than baking with commercial yeast.",
+    "Wheat is among the most widely traded commodities on earth."
+   ],
+   4,
+   "Konu ekşi maya ekmeği; 5. cümle buğday ticareti konudan sapar."
+  ],
+  [
+   [
+    "The Antarctic ice sheet holds most of the planet's fresh water.",
+    "Its melting would raise sea levels around the globe.",
+    "Scientists monitor its thickness using satellites.",
+    "Even small changes there can have worldwide consequences.",
+    "Penguins are flightless birds well adapted to cold water."
+   ],
+   4,
+   "İlk dördü Antarktika buz tabakasını işler; 5. cümle penguenler ilgisiz."
+  ],
+  [
+   [
+    "Effective feedback focuses on behaviour rather than personality.",
+    "It is most useful when given promptly and specifically.",
+    "Vague praise or blame rarely helps anyone improve.",
+    "The best feedback invites dialogue instead of ending it.",
+    "Most office printers jam more often than their makers admit."
+   ],
+   4,
+   "Konu etkili geri bildirim; 5. cümle yazıcı arızası ilgisiz."
+  ],
+  [
+   [
+    "The Rosetta Stone was key to deciphering Egyptian hieroglyphs.",
+    "It carried the same decree in three different scripts.",
+    "Scholars used the Greek text to unlock the others.",
+    "Its discovery transformed the study of ancient Egypt.",
+    "Modern museums often keep humidity carefully controlled."
+   ],
+   4,
+   "İlk dördü Rosetta Taşı'nı işler; 5. cümle müze nem kontrolü konudan sapan bir yan not."
+  ],
+  [
+   [
+    "Sleep deprivation impairs far more than mere alertness.",
+    "It weakens memory, judgement and emotional control.",
+    "Chronic shortage has been linked to serious illness.",
+    "Even a single lost night can measurably slow reaction times.",
+    "Coffee beans are actually the seeds of a small red fruit."
+   ],
+   4,
+   "Konu uyku yoksunluğu; 5. cümle kahve çekirdeği ilgisiz."
+  ],
+  [
+   [
+    "Renewable energy now competes with fossil fuels on price alone.",
+    "The cost of solar panels has plummeted over two decades.",
+    "Wind turbines have grown larger and far more efficient.",
+    "Storage, however, remains the technology's chief obstacle.",
+    "The violin has four strings tuned in perfect fifths."
+   ],
+   4,
+   "İlk dördü yenilenebilir enerjiyi işler; 5. cümle keman akordu ilgisiz."
+  ],
+  [
+   [
+    "Ancient Rome depended on an elaborate network of aqueducts.",
+    "Gravity alone carried water across great distances.",
+    "Engineers maintained a precise, gentle downward slope.",
+    "Some of these structures still stand two thousand years later.",
+    "Olive oil was a staple of the Mediterranean diet."
+   ],
+   4,
+   "Konu Roma su kemerleri; 5. cümle zeytinyağı beslenmesi konudan sapar."
+  ],
+  [
+   [
+    "The human eye can distinguish millions of subtle shades of colour.",
+    "Specialised cells in the retina respond to different wavelengths.",
+    "The brain then combines these signals into a single image.",
+    "Colour perception can vary noticeably from person to person.",
+    "The Great Barrier Reef stretches for over two thousand kilometres."
+   ],
+   4,
+   "İlk dördü renk algısını işler; 5. cümle Büyük Set Resifi ilgisiz."
+  ],
+  [
+   [
+    "Inflation erodes the purchasing power of money over time.",
+    "A sum that buys much today may buy far less tomorrow.",
+    "Savers are among those most affected by rising prices.",
+    "Wages that fail to keep pace leave households poorer.",
+    "Honeybees communicate the location of food through dance."
+   ],
+   4,
+   "Konu enflasyon; 5. cümle arıların dansla iletişimi ilgisiz."
+  ],
+  [
+   [
+    "The printing press accelerated the spread of ideas across Europe.",
+    "Books, once rare and costly, became widely affordable.",
+    "Literacy rose as reading material multiplied.",
+    "New ideas could now travel faster than any authority could suppress.",
+    "Volcanic eruptions can temporarily cool the global climate."
+   ],
+   4,
+   "İlk dördü matbaanın etkisini işler; 5. cümle volkanik püskürmelerin iklim etkisi konudan sapar."
+  ],
+  [
+   [
+    "Empathy allows us to imagine the world from another's perspective.",
+    "It underpins cooperation, kindness and moral judgement.",
+    "Studies suggest it can be strengthened through practice.",
+    "Reading fiction, some argue, may cultivate it in readers.",
+    "Diamonds are formed under immense pressure deep underground."
+   ],
+   4,
+   "Konu empati; 5. cümle elmas oluşumu ilgisiz."
+  ]
+ ]
+};
+
+const CATS=[
+ {id:"vocab",t:"Kelime & Phrasal Verb",d:"Cümleyi en uygun sözcükle tamamla",k:"simple"},
+ {id:"grammar",t:"Dil Bilgisi",d:"Tense · bağlaç · edat · cümlecik",k:"simple"},
+ {id:"cloze",t:"Cloze Test",d:"Paragrafta boşluk doldurma",k:"passage"},
+ {id:"sentcomp",t:"Cümle Tamamlama",d:"Cümleyi anlamca tamamla",k:"simple"},
+ {id:"translation",t:"Çeviri",d:"EN↔TR en doğru çeviri",k:"simple"},
+ {id:"reading",t:"Okuma / Paragraf",d:"Parçaya göre soruları yanıtla",k:"passage"},
+ {id:"dialogue",t:"Diyalog Tamamlama",d:"Konuşmadaki boşluğu tamamla",k:"simple"},
+ {id:"restatement",t:"Yakın Anlamlı Cümle",d:"Anlamca en yakın ifade",k:"simple"},
+ {id:"paracomp",t:"Paragraf Tamamlama",d:"Parçadaki eksik cümleyi bul",k:"simple"},
+ {id:"irrelevant",t:"Anlam Bütünlüğünü Bozan",d:"Akışı bozan cümleyi bul",k:"irrelevant"}
+];
+const LETTERS=["A","B","C","D","E"];
+const STORE="ydsi_v1";
+
+let stats={};
+try{stats=JSON.parse(localStorage.getItem(STORE)||"{}")||{};}catch(e){stats={};}
+function saveStats(){try{localStorage.setItem(STORE,JSON.stringify(stats));}catch(e){}}
+
+/* ---- REVIEW (Tekrar Listem) — ayrı hafıza grubu ---- */
+const RSTORE="ydsi_review_v1";
+let review=[];
+try{review=JSON.parse(localStorage.getItem(RSTORE)||"[]")||[];}catch(e){review=[];}
+function saveReview(){try{localStorage.setItem(RSTORE,JSON.stringify(review));}catch(e){}}
+function cardId(c){
+  const base=c.cat+"|"+c.type+"|"+(c.stem||"")+"|"+(c.passage||"")+"|"+((c.opts||c.sentences||[]).join("~"));
+  let h=0; for(let i=0;i<base.length;i++){h=(h*31+base.charCodeAt(i))|0;}
+  return "r"+(h>>>0).toString(36);
+}
+function inReview(id){return review.some(c=>c.id===id);}
+function toggleReview(card){
+  const i=review.findIndex(c=>c.id===card.id);
+  if(i>=0){review.splice(i,1);saveReview();return false;}
+  review.push(card);saveReview();return true;
+}
+/* kayıtlı bir kartı yeniden çözülebilir soruya çevir (şıkları karıştırır) */
+function cardToQuestion(card){
+  if(card.type==="irrelevant"){
+    const sents=card.sentences;
+    const passage=sents.map((s,i)=>"("+LETTERS[i]+") "+s).join(" ");
+    const opts=LETTERS.map((L,i)=>({t:L,correct:i===card.correctIndex}));
+    return {cat:card.cat,passage,stem:card.stem,opts,exp:card.exp,type:"irrelevant",save:card};
+  }
+  const opts=card.opts.map((t,i)=>({t,correct:i===0})); shuffle(opts);
+  const q={cat:card.cat,stem:card.stem,opts,exp:card.exp,type:card.type,save:card};
+  if(card.passage) q.passage=card.passage;
+  return q;
+}
+
+const stage=document.getElementById("stage");
+const homeBtn=document.getElementById("homeBtn");
+homeBtn.onclick=renderHome;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---- build a question object list ---- */
+function makeSimple(item,cat){
+  // item = [stem,[correct,...],exp]
+  const opts=item[1].map((t,i)=>({t,correct:i===0}));
+  shuffle(opts);
+  const save={cat,type:"simple",stem:item[0],opts:item[1].slice(),exp:item[2]}; save.id=cardId(save);
+  return {cat,stem:item[0],opts,exp:item[2],type:"simple",save};
+}
+function buildCategory(id){
+  const out=[];
+  if(id==="cloze"||id==="reading"){
+    const passages=DATA[id].slice(); // keep order, but shuffle passage order
+    shuffle(passages);
+    for(const p of passages){
+      const text=p[0];
+      for(const sub of p[1]){
+        const opts=sub[1].map((t,i)=>({t,correct:i===0})); shuffle(opts);
+        const stemT=(id==="cloze"?("Boşluk "+sub[0]):sub[0]);
+        const save={cat:id,type:(id==="cloze"?"cloze":"reading"),passage:text,stem:stemT,opts:sub[1].slice(),exp:sub[2]}; save.id=cardId(save);
+        out.push({cat:id,passage:text,stem:stemT,opts,exp:sub[2],type:(id==="cloze"?"cloze":"reading"),save});
+      }
+    }
+  }else if(id==="irrelevant"){
+    const items=shuffle(DATA.irrelevant.slice());
+    for(const it of items){
+      const sents=it[0];
+      const passage=sents.map((s,i)=>"("+LETTERS[i]+") "+s).join(" ");
+      const opts=LETTERS.map((L,i)=>({t:L,correct:i===it[1]}));
+      const save={cat:id,type:"irrelevant",sentences:sents.slice(),correctIndex:it[1],stem:"Parçanın akışını bozan cümle hangisidir?",exp:it[2]}; save.id=cardId(save);
+      out.push({cat:id,passage,stem:"Parçanın akışını bozan cümle hangisidir?",opts,exp:it[2],type:"irrelevant",save});
+    }
+  }else{
+    const items=shuffle(DATA[id].slice());
+    for(const it of items) out.push(makeSimple(it,id));
+  }
+  return out;
+}
+function buildMixed(n){
+  let all=[];
+  for(const c of CATS) all=all.concat(buildCategory(c.id));
+  shuffle(all);
+  return all.slice(0,n);
+}
+
+/* ---- state ---- */
+let deck=[],idx=0,correctCount=0,answered=false,sessionTitle="",reviewMode=false;
+
+/* ---- HOME ---- */
+function renderHome(){
+  homeBtn.style.display="none";
+  const rows=CATS.map((c,i)=>{
+    const s=stats[c.id]||{seen:0,ok:0};
+    const acc=s.seen? Math.round(s.ok/s.seen*100)+"%":"—";
+    const cnt=(c.k==="passage")?DATA[c.id].reduce((a,p)=>a+p[1].length,0):(c.k==="irrelevant"?DATA.irrelevant.length:DATA[c.id].length);
+    return `<button class="cat" data-cat="${c.id}">
+      <div class="num">${i+1}</div>
+      <div class="body"><div class="t">${c.t}</div><div class="d">${c.d} · ${cnt} soru</div></div>
+      <div class="acc">${acc}</div></button>`;
+  }).join("");
+  let total=0; for(const c of CATS) total+= (c.k==="passage")?DATA[c.id].reduce((a,p)=>a+p[1].length,0):(c.k==="irrelevant"?DATA.irrelevant.length:DATA[c.id].length);
+  stage.innerHTML=`
+    <p class="hi"><b>İleri düzey</b> (C1–C2) YDS alıştırmaları: akademik kelime, ince çeldiriciler, karmaşık dil bilgisi ve yoğun okuma parçaları (toplam ${total} soru). Zorlandığın soruları ★ ile Tekrar Listem'e ekle. Tüm sorular özgündür; ÖSYM sorularının kopyası değildir.</p>
+    <button class="mix" id="mixBtn">⚡ Karışık deneme (20 soru)</button>
+    <button class="mix review" id="reviewBtn">★ Tekrar Listem (${review.length} soru)</button>
+    <div class="cats">${rows}</div>
+    <div class="footer"><button class="reset-link" id="resetLink">İstatistikleri sıfırla</button></div>`;
+  stage.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>startSession(b.dataset.cat));
+  stage.querySelector("#mixBtn").onclick=()=>startSession("__mix");
+  stage.querySelector("#reviewBtn").onclick=renderReview;
+  stage.querySelector("#resetLink").onclick=()=>{if(confirm("Tüm istatistikler sıfırlansın mı?")){stats={};saveStats();renderHome();}};
+}
+
+/* ---- REVIEW MENU (Tekrar İstek Menüsü) ---- */
+function renderReview(){
+  homeBtn.style.display="";
+  if(!review.length){
+    stage.innerHTML=`<div class="rev-empty">
+      <div class="ring">★</div>
+      <h2>Tekrar listen boş</h2>
+      <p class="hi">Bir soruyu çözerken sağ üstteki ☆ yıldıza dokunarak soruyu buraya ekleyebilirsin. Zorlandığın soru ve seçenekleri biriktir, sonra topluca tekrar et.</p>
+      <button class="btn" id="revHome">← Ana menü</button></div>`;
+    stage.querySelector("#revHome").onclick=renderHome; return;
+  }
+  const items=review.map((c)=>{
+    const label=(CATS.find(x=>x.id===c.cat)||{t:c.cat}).t;
+    let pv=(c.type==="irrelevant")?((c.sentences&&c.sentences[0])||c.stem):c.stem;
+    pv=(pv||"").replace(/----/g,"＿＿").replace(/\n/g," ").trim();
+    if(pv.length>92) pv=pv.slice(0,92)+"…";
+    return `<div class="rev-item"><div class="rev-tx"><span class="tag sm">${label}</span><div class="rev-stem">${pv}</div></div>
+      <button class="rev-del" data-id="${c.id}" title="Listeden çıkar">✕</button></div>`;
+  }).join("");
+  stage.innerHTML=`
+    <p class="hi">Tekrar için biriktirdiğin <b>${review.length} soru</b>. Topluca çalış ya da tek tek çıkar.</p>
+    <button class="mix" id="revStart">🔁 Tekrar çalış (${review.length} soru)</button>
+    <div class="rev-list">${items}</div>
+    <div class="footer"><button class="reset-link" id="revClear">Listeyi temizle</button> &nbsp;·&nbsp; <button class="reset-link" id="revHome2">Ana menü</button></div>`;
+  stage.querySelector("#revStart").onclick=()=>startSession("__review");
+  stage.querySelectorAll(".rev-del").forEach(b=>b.onclick=()=>{const id=b.dataset.id;const i=review.findIndex(c=>c.id===id);if(i>=0){review.splice(i,1);saveReview();}renderReview();});
+  stage.querySelector("#revClear").onclick=()=>{if(confirm("Tekrar listen tamamen silinsin mi?")){review=[];saveReview();renderReview();}};
+  stage.querySelector("#revHome2").onclick=renderHome;
+}
+
+/* ---- SESSION ---- */
+function startSession(id){
+  reviewMode=false;
+  if(id==="__mix"){ deck=buildMixed(20); sessionTitle="Karışık deneme"; }
+  else if(id==="__review"){ if(!review.length){ renderReview(); return; } deck=shuffle(review.map(cardToQuestion)); sessionTitle="Tekrar çalışması"; reviewMode=true; }
+  else{ deck=buildCategory(id); sessionTitle=CATS.find(c=>c.id===id).t; }
+  idx=0; correctCount=0;
+  if(!deck.length){ renderHome(); return; }
+  homeBtn.style.display="";
+  renderQuestion();
+}
+function renderQuestion(){
+  answered=false;
+  const q=deck[idx];
+  const catLabel=CATS.find(c=>c.id===q.cat).t;
+  const pct=Math.round(idx/deck.length*100);
+  let stemHtml=q.stem.replace(/----/g,'<span class="gap">＿＿＿＿</span>').replace(/\n/g,"<br>");
+  let passageHtml="";
+  if(q.passage){
+    let p=q.passage.replace(/----/g,'<span class="bk">＿＿＿＿</span>');
+    p=p.replace(/\((\d)\)/g,'<span class="bk">($1)</span>');
+    passageHtml=`<div class="passage">${p}</div>`;
+  }
+  const optsHtml=q.opts.map((o,i)=>`<button class="opt" data-i="${i}">
+      <span class="ltr">${LETTERS[i]}</span><span class="tx">${o.t}</span></button>`).join("");
+  const inList=q.save?inReview(q.save.id):false;
+  stage.innerHTML=`
+    <div class="qtop"><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="qmeta">${idx+1}/${deck.length}</div>
+      <button class="star ${inList?'on':''}" id="starBtn" title="${inList?'Tekrar listesinde ✓':'Tekrar listesine ekle'}">${inList?'★':'☆'}</button></div>
+    <span class="tag">${catLabel}</span>
+    ${passageHtml}
+    <div class="stem">${stemHtml}</div>
+    <div class="opts" id="opts">${optsHtml}</div>
+    <div id="after"></div>`;
+  stage.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(parseInt(b.dataset.i,10)));
+  const starBtn=document.getElementById("starBtn");
+  if(starBtn&&q.save){ starBtn.onclick=()=>{ const added=toggleReview(q.save);
+    starBtn.classList.toggle("on",added); starBtn.textContent=added?"★":"☆";
+    starBtn.title=added?"Tekrar listesinde ✓":"Tekrar listesine ekle"; }; }
+}
+function choose(i){
+  if(answered) return; answered=true;
+  const q=deck[idx];
+  const btns=[...stage.querySelectorAll(".opt")];
+  const correctIdx=q.opts.findIndex(o=>o.correct);
+  const isOk=i===correctIdx;
+  if(isOk) correctCount++;
+  btns.forEach((b,bi)=>{
+    b.classList.add("dim");
+    if(bi===correctIdx){b.classList.remove("dim");b.classList.add("ok");}
+    if(bi===i&&!isOk){b.classList.remove("dim");b.classList.add("bad");}
+    b.onclick=null;
+  });
+  if(!reviewMode){ const s=stats[q.cat]||{seen:0,ok:0}; s.seen++; if(isOk)s.ok++; stats[q.cat]=s; saveStats(); }
+  const last=idx===deck.length-1;
+  document.getElementById("after").innerHTML=`
+    <div class="exp"><b>${isOk?"✓ Doğru":"✗ Yanlış — Doğru: "+LETTERS[correctIdx]}</b> · ${q.exp}</div>
+    <button class="next" id="nextBtn">${last?"Sonuçları gör":"Sonraki soru →"}</button>`;
+  document.getElementById("nextBtn").onclick=()=>{ if(last) renderSummary(); else { idx++; renderQuestion(); } };
+}
+function renderSummary(){
+  const pct=Math.round(correctCount/deck.length*100);
+  const emoji=pct>=80?"🎉":pct>=50?"👍":"💪";
+  stage.innerHTML=`
+    <div class="done">
+      <div class="ring">${emoji}</div>
+      <h2>${sessionTitle}</h2>
+      <div class="score">${correctCount} / ${deck.length}</div>
+      <div class="sub">Başarı: %${pct}</div>
+      <button class="btn primary" id="again">${reviewMode?"🔁 Listeyi yeniden çöz":"Yeni tur (aynı tür)"}</button>
+      <button class="btn ghost" id="home">Ana menü</button>
+    </div>`;
+  stage.querySelector("#again").onclick=()=>{ if(reviewMode){ startSession("__review"); } else { const c=deck[0].cat; startSession(sessionTitle==="Karışık deneme"?"__mix":c); } };
+  stage.querySelector("#home").onclick=renderHome;
+}
+
+renderHome();
+</script>
+</body>
+</html>
