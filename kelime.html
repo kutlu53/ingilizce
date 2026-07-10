@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kelime Kartları">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>İngilizce Kelime Kartları</title>
+<style>
+  :root{
+    --bg1:#eaeef6; --bg2:#dde3ef;
+    --ink:#1c2333; --muted:#6b7385; --line:#d3dae7;
+    --card:#ffffff; --card-back:#f4f2ff; --panel:#ffffff;
+    --brand:#4f46e5; --brand-soft:#e7e6fb;
+    --know:#059669; --know-soft:#d9f2e8;
+    --again:#d97706; --again-soft:#fbeed7;
+    --bad:#dc2626; --bad-soft:#fbe2e2;
+    --shadow:0 18px 40px -18px rgba(28,35,51,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg1:#12151d; --bg2:#0c0e14;
+      --ink:#eef1f8; --muted:#9aa2b4; --line:#2a2f3d;
+      --card:#1a1f2b; --card-back:#20213a; --panel:#161b26;
+      --brand:#8b87ff; --brand-soft:#26264a;
+      --know:#34d399; --know-soft:#123528;
+      --again:#fbbf24; --again-soft:#3a2c10;
+      --bad:#f87171; --bad-soft:#3a1414;
+      --shadow:0 18px 40px -18px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:linear-gradient(165deg,var(--bg1),var(--bg2));
+    min-height:100dvh;display:flex;flex-direction:column;
+    padding:max(env(safe-area-inset-top),14px) 16px max(env(safe-area-inset-bottom),16px);
+    -webkit-user-select:none;user-select:none;
+  }
+  header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .brand{font-size:17px;font-weight:800;letter-spacing:-.3px;flex:1;line-height:1.1}
+  .brand small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+  .icon-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);height:38px;
+    border-radius:12px;font-size:13px;font-weight:700;padding:0 12px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px}
+  .icon-btn:active{transform:scale(.96)}
+  .icon-btn.square{width:38px;padding:0;justify-content:center;font-size:16px}
+  .stage{flex:1;display:flex;flex-direction:column;min-height:0}
+
+  /* ---- setup ---- */
+  .setup{display:flex;flex-direction:column;gap:20px;overflow:auto;padding-bottom:8px}
+  .field label{display:block;font-size:12px;font-weight:800;letter-spacing:.4px;
+    text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+    padding:10px 15px;border-radius:13px;font-size:15px;font-weight:700;cursor:pointer;
+    transition:transform .08s}
+  .chip:active{transform:scale(.95)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .chip small{display:block;font-weight:600;font-size:11px;opacity:.85;margin-top:1px}
+  .start{margin-top:6px;border:none;border-radius:16px;padding:17px;font-size:17px;font-weight:800;
+    background:var(--brand);color:#fff;cursor:pointer}
+  .start:active{transform:scale(.98)}
+  .start:disabled{opacity:.45}
+  .stats{font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+  .reset-link{background:none;border:none;color:var(--muted);font-size:12px;
+    text-decoration:underline;cursor:pointer;font-weight:600}
+
+  /* ---- round chrome ---- */
+  .roundtop{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--brand),var(--know));transition:width .3s}
+  .rcount{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .qarea{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+
+  /* ---- flip card ---- */
+  .card{position:relative;width:100%;aspect-ratio:1/1.1;max-height:50vh;margin:0 auto;
+    perspective:1400px;cursor:pointer}
+  .card-inner{position:absolute;inset:0;transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .card.flipped .card-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:26px;text-align:center;border:1px solid var(--line)}
+  .front{background:var(--card)}
+  .back{background:var(--card-back);transform:rotateY(180deg)}
+  .pos{font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);
+    padding:4px 11px;border-radius:99px;margin-bottom:14px}
+  .word{font-size:clamp(26px,7.5vw,42px);font-weight:800;letter-spacing:-.5px;line-height:1.12;word-break:break-word}
+  .example{margin-top:16px;font-size:15px;line-height:1.5;color:var(--muted);font-style:italic;max-width:34ch}
+  .hint{position:absolute;bottom:16px;font-size:11px;font-weight:600;color:var(--muted);opacity:.8}
+  .speak{position:absolute;top:14px;right:14px;border:none;background:var(--brand-soft);color:var(--brand);
+    width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer;display:grid;place-items:center}
+  .speak:active{transform:scale(.9)}
+
+  /* ---- cloze / typed panel ---- */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;
+    box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;gap:16px;min-height:44vh;justify-content:center}
+  .sentence{font-size:clamp(19px,5.5vw,26px);line-height:1.5;font-weight:600;text-align:center}
+  .blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--brand);
+    margin:0 4px;color:var(--brand);font-weight:800}
+  .cue{font-size:14px;color:var(--muted);text-align:center}
+  .cue b{color:var(--ink)}
+  input.answer{width:100%;padding:15px;border-radius:14px;border:2px solid var(--line);
+    background:var(--panel);color:var(--ink);font-size:19px;font-weight:700;text-align:center;
+    -webkit-user-select:text;user-select:text}
+  input.answer:focus{outline:none;border-color:var(--brand)}
+  .verdict{text-align:center;font-size:16px;font-weight:800}
+  .verdict.ok{color:var(--know)} .verdict.no{color:var(--bad)}
+  .reveal{text-align:center}
+  .reveal .big{font-size:clamp(24px,7vw,38px);font-weight:800;letter-spacing:-.4px}
+  .reveal .sub{color:var(--muted);font-size:15px;margin-top:4px}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .btn{border:none;border-radius:16px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s}
+  .btn:active{transform:scale(.97)}
+  .btn.full{grid-column:1 / -1}
+  .btn.again{background:var(--again-soft);color:var(--again)}
+  .btn.know{background:var(--know-soft);color:var(--know)}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+
+  /* ---- summary ---- */
+  .done{text-align:center;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .done .ring{font-size:52px}
+  .done h2{margin:0;font-size:26px;letter-spacing:-.4px}
+  .done .row{display:flex;gap:26px;margin:10px 0 22px}
+  .done .stat{display:flex;flex-direction:column}
+  .done .stat b{font-size:30px;font-weight:800}
+  .done .stat span{font-size:12px;color:var(--muted);font-weight:700}
+  .done .btn{width:100%;max-width:340px}
+  @media (prefers-reduced-motion: reduce){.card-inner{transition:none}.bar>i{transition:none}}
+</style>
+</head>
+<body>
+<a href="./index.html" class="app-switch" aria-label="Uygulama menüsü">◂ Menü</a>
+<style>
+.app-switch{position:fixed;left:12px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#4f46e5;color:#fff;text-decoration:none;font:600 14px/1 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;padding:11px 15px;border-radius:999px;box-shadow:0 6px 18px rgba(79,70,229,.45);-webkit-tap-highlight-color:transparent}
+.app-switch:active{transform:scale(.95)}
+@media(prefers-color-scheme:dark){.app-switch{background:#6366f1;box-shadow:0 6px 18px rgba(0,0,0,.5)}}
+</style>
+
+  <header>
+    <div class="brand">Kelime Kartları<small id="sub">B1 · B2 · C1 — çevrimdışı</small></div>
+    <button class="icon-btn square" id="homeBtn" title="Ana ekran" style="display:none">☰</button>
+  </header>
+  <main class="stage" id="stage"></main>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  });
+}
+</script>
+<script>
+"use strict";
+/* ============================ VOCABULARY ============================ */
+/* format: [english, turkish, example]  — target word wrapped in *asterisks* */
+const DATA = {
+ B1:{
+  n:[
+   ["advantage","avantaj, üstünlük","Living near the office is a real *advantage*."],
+   ["appointment","randevu","I have a doctor's *appointment* at three."],
+   ["challenge","zorluk, meydan okuma","Learning a language is a real *challenge*."],
+   ["decision","karar","It was a difficult *decision* to make."],
+   ["environment","çevre","We must protect the *environment*."],
+   ["equipment","ekipman, teçhizat","The gym has modern *equipment*."],
+   ["experience","deneyim, tecrübe","She has years of *experience* in teaching."],
+   ["fault","hata, kusur","It wasn't my *fault*."],
+   ["invitation","davet, davetiye","Thanks for the *invitation*."],
+   ["knowledge","bilgi","She has good *knowledge* of history."],
+   ["opportunity","fırsat","This is a great *opportunity*."],
+   ["pollution","kirlilik","Air *pollution* is a serious problem."],
+   ["relationship","ilişki","They have a close *relationship*."],
+   ["schedule","program, çizelge","My *schedule* is full this week."],
+   ["situation","durum","It's a difficult *situation*."],
+   ["advice","tavsiye, öğüt","Let me give you some *advice*."],
+   ["behaviour","davranış","His *behaviour* was very strange."],
+   ["crime","suç","The police are investigating the *crime*."],
+   ["culture","kültür","I love learning about other *cultures*."],
+   ["customer","müşteri","The shop was full of *customers*."],
+   ["discount","indirim","They gave me a 20% *discount*."],
+   ["goal","hedef, amaç","My main *goal* is to pass the exam."],
+   ["habit","alışkanlık","Smoking is a bad *habit*."],
+   ["journey","yolculuk","The *journey* took six hours."],
+   ["neighbour","komşu","Our new *neighbour* is very friendly."],
+   ["purpose","amaç","What is the *purpose* of this meeting?"],
+   ["reason","sebep, neden","There's no *reason* to worry."],
+   ["safety","güvenlik","*Safety* comes first at work."],
+   ["success","başarı","Hard work leads to *success*."],
+   ["weather","hava durumu","The *weather* is lovely today."],
+   ["accident","kaza","He had a car *accident* yesterday."],
+   ["amount","miktar","A large *amount* of sugar is unhealthy."],
+   ["wealth","servet, zenginlik","Health is more important than *wealth*."],
+   ["crowd","kalabalık","A huge *crowd* gathered in the square."],
+   ["damage","hasar, zarar","The storm caused a lot of *damage*."],
+   ["detail","ayrıntı, detay","Tell me every *detail*."],
+   ["effort","çaba","It took a lot of *effort* to finish."],
+   ["flight","uçuş","Our *flight* was delayed by two hours."],
+   ["gift","hediye","She gave me a lovely *gift*."],
+   ["instruction","talimat, yönerge","Follow the *instructions* carefully."],
+   ["luck","şans","Good *luck* with your exam!"],
+   ["meaning","anlam","What's the *meaning* of this word?"],
+   ["mistake","hata","Everyone makes *mistakes*."],
+   ["noise","gürültü","The *noise* kept me awake."],
+   ["period","dönem, süre","It rained for a long *period*."],
+   ["quantity","miktar","We ordered a small *quantity*."],
+   ["reward","ödül","Hard work brings its own *reward*."],
+   ["seat","koltuk, yer","Is this *seat* free?"],
+   ["shape","şekil, biçim","The pool has an unusual *shape*."],
+   ["view","manzara, görüş","The *view* from here is stunning."],
+   ["airport","havaalanı","We arrived at the *airport* early."],
+   ["answer","cevap","I don't know the *answer*."],
+   ["beach","plaj, kumsal","We spent the day at the *beach*."],
+   ["bill","fatura, hesap","Can I have the *bill*, please?"],
+   ["bridge","köprü","The *bridge* crosses the river."],
+   ["career","kariyer, meslek","She has a successful *career*."],
+   ["ceiling","tavan","There's a crack in the *ceiling*."],
+   ["corner","köşe","The shop is on the *corner*."],
+   ["countryside","kırsal, kır","We love the *countryside*."],
+   ["courage","cesaret","It takes *courage* to say no."],
+   ["deadline","son teslim tarihi","The *deadline* is Friday."],
+   ["dessert","tatlı","What's for *dessert*?"],
+   ["disease","hastalık","The *disease* spread quickly."],
+   ["distance","mesafe, uzaklık","We ran a long *distance*."],
+   ["education","eğitim","*Education* is very important."],
+   ["emergency","acil durum","Call this number in an *emergency*."],
+   ["entrance","giriş","The *entrance* is at the back."],
+   ["factory","fabrika","He works in a car *factory*."],
+   ["fear","korku","She has a *fear* of heights."],
+   ["furniture","mobilya","We bought new *furniture*."],
+   ["government","hükümet","The *government* announced new rules."],
+   ["health","sağlık","*Health* is more important than money."],
+   ["holiday","tatil","We're going on *holiday* next week."],
+   ["hospital","hastane","He was taken to the *hospital*."],
+   ["income","gelir","Their monthly *income* is limited."],
+   ["language","dil","English is a global *language*."],
+   ["member","üye","She's a *member* of the club."],
+   ["memory","hafıza, anı","I have a good *memory*."],
+   ["neighbourhood","mahalle, semt","It's a quiet *neighbourhood*."],
+   ["package","paket, koli","A *package* arrived for you."],
+   ["patience","sabır","Teaching requires *patience*."],
+   ["pain","ağrı, acı","I feel a sharp *pain* in my knee."],
+   ["passenger","yolcu","The plane had 200 *passengers*."],
+   ["permission","izin","You need *permission* to enter."],
+   ["project","proje","We're working on a new *project*."],
+   ["recipe","tarif, yemek tarifi","Can you share the *recipe*?"],
+   ["salary","maaş","She earns a good *salary*."],
+   ["society","toplum","Technology has changed *society*."],
+   ["traffic","trafik","There was heavy *traffic* today."],
+   ["wedding","düğün","We're invited to their *wedding*."]
+  ],
+  v:[
+   ["achieve","başarmak, elde etmek","She worked hard to *achieve* her goals."],
+   ["admire","hayran olmak, takdir etmek","I really *admire* her courage."],
+   ["afford","parası yetmek","We can't *afford* a new car right now."],
+   ["apologize","özür dilemek","He *apologized* for being late."],
+   ["appreciate","değerini bilmek","I really *appreciate* your help."],
+   ["avoid","kaçınmak","Try to *avoid* junk food."],
+   ["borrow","ödünç almak","Can I *borrow* your pen?"],
+   ["compare","karşılaştırmak","Let's *compare* the two options."],
+   ["complain","şikayet etmek","She *complained* about the noise."],
+   ["consider","göz önünde bulundurmak","We should *consider* all the options."],
+   ["describe","tarif etmek","Can you *describe* the man you saw?"],
+   ["discover","keşfetmek","Scientists *discovered* a new planet."],
+   ["encourage","teşvik etmek","My teacher *encouraged* me to try again."],
+   ["expect","beklemek, ummak","I didn't *expect* to see you here."],
+   ["improve","geliştirmek","I want to *improve* my English."],
+   ["introduce","tanıştırmak","Let me *introduce* my friend."],
+   ["manage","üstesinden gelmek","Did you *manage* to finish it?"],
+   ["mention","bahsetmek","She *mentioned* your name."],
+   ["offer","sunmak, teklif etmek","They *offered* me the job."],
+   ["prefer","tercih etmek","I *prefer* tea to coffee."],
+   ["prepare","hazırlamak","She *prepared* dinner for us."],
+   ["prevent","önlemek","Exercise can *prevent* illness."],
+   ["provide","sağlamak","The hotel *provides* free breakfast."],
+   ["recommend","tavsiye etmek","Can you *recommend* a good book?"],
+   ["reduce","azaltmak","We need to *reduce* waste."],
+   ["remind","hatırlatmak","Please *remind* me to call her."],
+   ["solve","çözmek","Let's *solve* this problem together."],
+   ["suggest","önermek","I *suggest* we take a break."],
+   ["support","desteklemek","My family *supports* my decision."],
+   ["survive","hayatta kalmak","They *survived* the accident."],
+   ["accept","kabul etmek","She *accepted* the invitation."],
+   ["allow","izin vermek","Smoking isn't *allowed* here."],
+   ["arrange","düzenlemek, ayarlamak","Let's *arrange* a meeting."],
+   ["attend","katılmak","I have to *attend* a class."],
+   ["belong","ait olmak","This book *belongs* to me."],
+   ["cause","neden olmak","Stress can *cause* headaches."],
+   ["choose","seçmek","You can *choose* any color."],
+   ["contain","içermek","This drink *contains* sugar."],
+   ["continue","devam etmek","Please *continue* your story."],
+   ["decide","karar vermek","We *decided* to stay home."],
+   ["explain","açıklamak","Can you *explain* the rules?"],
+   ["fix","tamir etmek, çözmek","He *fixed* my bike."],
+   ["hurry","acele etmek","*Hurry* up, we're late!"],
+   ["increase","artmak, artırmak","Prices *increased* last year."],
+   ["invent","icat etmek","Who *invented* the telephone?"],
+   ["join","katılmak","Would you like to *join* us?"],
+   ["lend","ödünç vermek","Can you *lend* me a pen?"],
+   ["protect","korumak","We must *protect* nature."],
+   ["realize","fark etmek","I *realized* my mistake too late."],
+   ["repeat","tekrarlamak","Could you *repeat* that, please?"],
+   ["add","eklemek","Please *add* some salt."],
+   ["agree","katılmak, hemfikir olmak","I *agree* with you."],
+   ["arrive","varmak, gelmek","We *arrived* late."],
+   ["break","kırmak, bozmak","Be careful not to *break* it."],
+   ["build","inşa etmek, kurmak","They *built* a new bridge."],
+   ["carry","taşımak","Can you *carry* this bag?"],
+   ["climb","tırmanmak","They *climbed* the mountain."],
+   ["collect","toplamak, biriktirmek","She *collects* stamps."],
+   ["complete","tamamlamak","I need to *complete* this task."],
+   ["cook","pişirmek, yemek yapmak","He *cooks* dinner every night."],
+   ["count","saymak","*Count* to ten slowly."],
+   ["create","yaratmak, oluşturmak","Artists *create* beautiful things."],
+   ["cross","geçmek, karşıya geçmek","*Cross* the road carefully."],
+   ["earn","kazanmak","How much do you *earn*?"],
+   ["enter","girmek","Please *enter* the room quietly."],
+   ["escape","kaçmak","The bird *escaped* from its cage."],
+   ["exist","var olmak","Dragons don't *exist*."],
+   ["fill","doldurmak","*Fill* the glass with water."],
+   ["follow","takip etmek, izlemek","*Follow* me, please."],
+   ["hang","asmak","*Hang* your coat here."],
+   ["hide","saklamak, saklanmak","The child *hid* behind the door."],
+   ["hit","vurmak, çarpmak","The ball *hit* the window."],
+   ["hope","ummak","I *hope* you feel better soon."],
+   ["imagine","hayal etmek","*Imagine* a world without war."],
+   ["include","içermek, dahil etmek","The price *includes* breakfast."],
+   ["knock","vurmak, çalmak","Someone *knocked* on the door."],
+   ["lift","kaldırmak","Can you *lift* this box?"],
+   ["matter","önemli olmak","It doesn't *matter*."],
+   ["measure","ölçmek","*Measure* the room first."],
+   ["notice","fark etmek","Did you *notice* the change?"],
+   ["own","sahip olmak","They *own* two cars."],
+   ["pack","bavul hazırlamak, paketlemek","I need to *pack* for the trip."],
+   ["plan","planlamak","We *planned* the trip together."],
+   ["pull","çekmek","*Pull* the door to open it."],
+   ["push","itmek","*Push* the button to start."],
+   ["save","kurtarmak, biriktirmek","He *saved* the drowning boy."],
+   ["share","paylaşmak","Let's *share* the pizza."],
+   ["throw","atmak, fırlatmak","Don't *throw* rubbish here."],
+   ["wonder","merak etmek","I *wonder* what happened."],
+   ["worry","endişelenmek","Don't *worry* about it."]
+  ],
+  adj:[
+   ["amazing","harika, şaşırtıcı","The view was *amazing*."],
+   ["brave","cesur","It was *brave* of you to speak up."],
+   ["confident","kendine güvenen","He feels *confident* about the exam."],
+   ["confused","kafası karışmış","I was *confused* by the instructions."],
+   ["convenient","uygun, elverişli","Is Monday *convenient* for you?"],
+   ["crowded","kalabalık","The train was really *crowded*."],
+   ["disappointed","hayal kırıklığına uğramış","She was *disappointed* with her results."],
+   ["exhausted","bitkin","I was *exhausted* after the trip."],
+   ["familiar","tanıdık","Your face looks *familiar*."],
+   ["generous","cömert","It was very *generous* of them."],
+   ["necessary","gerekli","Sleep is *necessary* for good health."],
+   ["nervous","gergin, endişeli","I always get *nervous* before exams."],
+   ["obvious","açık, belli","The answer was *obvious*."],
+   ["reliable","güvenilir","She's a *reliable* employee."],
+   ["responsible","sorumlu","You are *responsible* for your actions."],
+   ["sensible","mantıklı, makul","That's a *sensible* decision."],
+   ["suitable","uygun","This film isn't *suitable* for children."],
+   ["tidy","düzenli, derli toplu","Please keep your room *tidy*."],
+   ["valuable","değerli","This is *valuable* information."],
+   ["afraid","korkmuş","She's *afraid* of spiders."],
+   ["embarrassed","utanmış, mahcup","He felt *embarrassed* about his mistake."],
+   ["proud","gururlu","I'm so *proud* of you."],
+   ["serious","ciddi","This is a *serious* problem."],
+   ["similar","benzer","The two houses are very *similar*."],
+   ["ancient","antik, çok eski","We visited some *ancient* ruins."],
+   ["boring","sıkıcı","The film was really *boring*."],
+   ["cheap","ucuz","These shoes were very *cheap*."],
+   ["dangerous","tehlikeli","It's *dangerous* to drive fast."],
+   ["empty","boş","The room was completely *empty*."],
+   ["expensive","pahalı","That restaurant is too *expensive*."],
+   ["foreign","yabancı","She speaks three *foreign* languages."],
+   ["modern","modern, çağdaş","They live in a *modern* flat."],
+   ["polite","kibar, nazik","He's always very *polite*."],
+   ["quiet","sessiz","Please be *quiet* in the library."],
+   ["strange","tuhaf, garip","I heard a *strange* sound."],
+   ["useful","faydalı, kullanışlı","This app is really *useful*."],
+   ["angry","kızgın, öfkeli","He was *angry* about the delay."],
+   ["asleep","uykuda","The baby is *asleep*."],
+   ["busy","meşgul","I'm too *busy* today."],
+   ["calm","sakin","Try to stay *calm*."],
+   ["careful","dikkatli","Be *careful* with the knife."],
+   ["clean","temiz","The kitchen is very *clean*."],
+   ["clever","zeki, akıllı","She's a *clever* student."],
+   ["comfortable","rahat, konforlu","This chair is *comfortable*."],
+   ["common","yaygın, ortak","It's a *common* mistake."],
+   ["correct","doğru","Your answer is *correct*."],
+   ["deep","derin","The lake is very *deep*."],
+   ["delicious","lezzetli","The soup was *delicious*."],
+   ["dirty","kirli","Your shoes are *dirty*."],
+   ["dry","kuru","The towel is completely *dry*."],
+   ["fair","adil","That's not *fair*."],
+   ["famous","ünlü","She's a *famous* singer."],
+   ["fresh","taze","We bought *fresh* vegetables."],
+   ["friendly","arkadaş canlısı","The staff were very *friendly*."],
+   ["healthy","sağlıklı","Fruit is a *healthy* snack."],
+   ["heavy","ağır","This bag is too *heavy*."],
+   ["lazy","tembel","He's too *lazy* to exercise."],
+   ["lovely","hoş, güzel","What a *lovely* day!"],
+   ["narrow","dar","The street is very *narrow*."],
+   ["normal","normal, olağan","It's *normal* to feel nervous."],
+   ["patient","sabırlı","Please be *patient*."],
+   ["popular","popüler, rağbet gören","This song is very *popular*."],
+   ["rich","zengin","They are quite *rich*."],
+   ["safe","güvenli","Is it *safe* to swim here?"],
+   ["sharp","keskin","Be careful, the knife is *sharp*."],
+   ["wet","ıslak","My clothes are *wet*."]
+  ],
+  adv:[
+   ["fortunately","neyse ki","*Fortunately*, no one was hurt."],
+   ["immediately","hemen, derhal","Call me *immediately* if there's a problem."],
+   ["probably","muhtemelen","She'll *probably* be late."],
+   ["recently","son zamanlarda","I've *recently* started running."],
+   ["suddenly","aniden","The car stopped *suddenly*."],
+   ["usually","genellikle","I *usually* wake up at seven."],
+   ["carefully","dikkatlice","Please read the instructions *carefully*."],
+   ["quietly","sessizce","She closed the door *quietly*."],
+   ["exactly","tam olarak","That's *exactly* what I meant."],
+   ["hardly","neredeyse hiç","I can *hardly* hear you."],
+   ["nearly","neredeyse","We're *nearly* there."],
+   ["especially","özellikle","I love fruit, *especially* mangoes."],
+   ["eventually","sonunda, en sonunda","He *eventually* agreed."],
+   ["definitely","kesinlikle","I'll *definitely* come to your party."],
+   ["abroad","yurt dışında, yurt dışına","She's studying *abroad*."],
+   ["almost","neredeyse","I'm *almost* finished."],
+   ["anyway","her neyse, yine de","It's late, but let's go *anyway*."],
+   ["clearly","açıkça, net biçimde","Please speak more *clearly*."],
+   ["luckily","çok şükür, iyi ki","*Luckily*, we caught the train."],
+   ["perhaps","belki","*Perhaps* she forgot."],
+   ["quickly","hızlıca, çabucak","He finished *quickly*."],
+   ["rather","oldukça, epeyce","It's *rather* cold today."],
+   ["actually","aslında","I *actually* enjoyed it."],
+   ["already","çoktan, zaten","She has *already* left."],
+   ["always","her zaman","He is *always* on time."],
+   ["easily","kolayca","You can *easily* fix this."],
+   ["finally","sonunda","We *finally* arrived."],
+   ["generally","genellikle","I *generally* agree."],
+   ["loudly","yüksek sesle","She spoke *loudly*."],
+   ["mostly","çoğunlukla","The guests were *mostly* family."],
+   ["often","sık sık","We *often* eat out."],
+   ["once","bir kez, bir zamanlar","I met him *once*."],
+   ["slowly","yavaşça","Please drive *slowly*."],
+   ["sometimes","bazen","*Sometimes* I walk to work."],
+   ["together","birlikte","Let's do it *together*."],
+   ["truly","gerçekten","I'm *truly* sorry."],
+   ["wisely","akıllıca","Spend your money *wisely*."]
+  ]
+ },
+ B2:{
+  n:[
+   ["achievement","başarı","Winning the prize was a great *achievement*."],
+   ["attitude","tutum, tavır","She has a positive *attitude* toward work."],
+   ["benefit","fayda, yarar","Exercise has many health *benefits*."],
+   ["concern","endişe, kaygı","There's growing *concern* about the climate."],
+   ["consequence","sonuç","He didn't think about the *consequences*."],
+   ["impact","etki","The new law had a big *impact*."],
+   ["issue","mesele, sorun","We need to discuss this *issue*."],
+   ["maintenance","bakım","The building needs regular *maintenance*."],
+   ["option","seçenek","You have several *options* here."],
+   ["pressure","baskı","She's under a lot of *pressure* at work."],
+   ["progress","ilerleme","He's making good *progress*."],
+   ["quality","kalite, nitelik","This product is of high *quality*."],
+   ["reputation","itibar, ün","The company has a good *reputation*."],
+   ["responsibility","sorumluluk","Owning a pet is a big *responsibility*."],
+   ["solution","çözüm","We finally found a *solution*."],
+   ["source","kaynak","The internet is a useful *source* of information."],
+   ["strength","güç, kuvvet","Patience is one of her *strengths*."],
+   ["tendency","eğilim","He has a *tendency* to talk too much."],
+   ["approach","yaklaşım","We need a different *approach*."],
+   ["aspect","yön, açı","Let's look at every *aspect* of the plan."],
+   ["budget","bütçe","The project went over *budget*."],
+   ["crisis","kriz","The country faced an economic *crisis*."],
+   ["demand","talep","There's high *demand* for electric cars."],
+   ["evidence","kanıt","There's no *evidence* to support this."],
+   ["failure","başarısızlık","The *failure* taught him a lot."],
+   ["influence","etki","Parents have a strong *influence* on children."],
+   ["profit","kâr","The company made a huge *profit*."],
+   ["resource","kaynak","Water is a precious *resource*."],
+   ["ability","yetenek, kabiliyet","She has the *ability* to lead."],
+   ["advance","ilerleme, gelişme","Recent *advances* in science are amazing."],
+   ["assessment","değerlendirme","We need a fair *assessment*."],
+   ["authority","otorite, yetki","He has the *authority* to decide."],
+   ["awareness","farkındalık","The campaign raised *awareness*."],
+   ["capacity","kapasite","The hall has a *capacity* of 500."],
+   ["circumstance","durum, koşul","Under the *circumstances*, we did well."],
+   ["commitment","bağlılık, taahhüt","Marriage is a serious *commitment*."],
+   ["distinction","ayrım, fark","There's a clear *distinction* between them."],
+   ["efficiency","verimlilik","We improved the *efficiency* of the process."],
+   ["expansion","genişleme, büyüme","The company's *expansion* was rapid."],
+   ["framework","çerçeve, yapı","We follow a strict *framework*."],
+   ["guideline","kılavuz ilke, yönerge","Follow the safety *guidelines*."],
+   ["innovation","yenilik","The firm is known for *innovation*."],
+   ["obstacle","engel","Fear is the biggest *obstacle*."],
+   ["outcome","sonuç","Nobody could predict the *outcome*."],
+   ["perspective","bakış açısı","Try to see it from my *perspective*."],
+   ["priority","öncelik","Safety is our top *priority*."],
+   ["shortage","kıtlık, eksiklik","There's a water *shortage*."],
+   ["transition","geçiş","The *transition* to the new system was smooth."],
+   ["accuracy","doğruluk, isabet","The *accuracy* of the data matters."],
+   ["agenda","gündem","What's on the *agenda* today?"],
+   ["analysis","analiz, çözümleme","The *analysis* took two weeks."],
+   ["anxiety","kaygı, endişe","She suffers from *anxiety*."],
+   ["archive","arşiv","The documents are in the *archive*."],
+   ["barrier","engel, bariyer","Language can be a *barrier*."],
+   ["bond","bağ","They share a strong *bond*."],
+   ["boundary","sınır","Set clear *boundaries* at work."],
+   ["clarity","açıklık, netlik","Your explanation lacks *clarity*."],
+   ["compensation","tazminat, telafi","He received *compensation* for the damage."],
+   ["component","bileşen, parça","Each *component* is essential."],
+   ["conflict","çatışma, anlaşmazlık","They resolved the *conflict*."],
+   ["contract","sözleşme","Read the *contract* carefully."],
+   ["criteria","ölçüt, kriter","The *criteria* are strict."],
+   ["currency","para birimi","The local *currency* is weak."],
+   ["deficit","açık, bütçe açığı","The budget *deficit* grew."],
+   ["diversity","çeşitlilik","We value *diversity*."],
+   ["domain","alan, saha","That's outside my *domain*."],
+   ["exposure","maruz kalma, ifşa","Too much sun *exposure* is harmful."],
+   ["feedback","geri bildirim","Thank you for your *feedback*."],
+   ["hierarchy","hiyerarşi","The company has a strict *hierarchy*."],
+   ["initiative","girişim, inisiyatif","She took the *initiative*."],
+   ["margin","pay, marj, kenar","The profit *margin* is small."],
+   ["mechanism","mekanizma, düzenek","We need a control *mechanism*."],
+   ["mindset","zihniyet, bakış açısı","Success starts with the right *mindset*."],
+   ["norm","norm, kural","This became the new *norm*."],
+   ["overview","genel bakış","Give me a quick *overview*."],
+   ["participant","katılımcı","Every *participant* got a badge."],
+   ["phase","evre, aşama","We're in the final *phase*."],
+   ["precaution","önlem, tedbir","Take extra *precautions*."],
+   ["proportion","oran","A large *proportion* agreed."],
+   ["scenario","senaryo, durum","Consider the worst-case *scenario*."],
+   ["sector","sektör","She works in the tech *sector*."],
+   ["sequence","sıra, dizi","Follow the correct *sequence*."],
+   ["stability","istikrar","The region enjoys *stability*."],
+   ["strategy","strateji","We need a new *strategy*."],
+   ["survey","anket, araştırma","We conducted a *survey*."],
+   ["threat","tehdit","Climate change is a real *threat*."],
+   ["trend","eğilim, trend","This is a growing *trend*."],
+   ["version","sürüm, versiyon","This is the latest *version*."]
+  ],
+  v:[
+   ["adapt","uyum sağlamak","You have to *adapt* to new situations."],
+   ["admit","kabul etmek, itiraf etmek","He *admitted* his mistake."],
+   ["announce","duyurmak","They *announced* the winner."],
+   ["assume","varsaymak","I *assumed* you were coming."],
+   ["attract","çekmek, cezbetmek","The festival *attracts* many tourists."],
+   ["commit","adamak, işlemek","She *committed* herself to the project."],
+   ["confirm","onaylamak, teyit etmek","Please *confirm* your booking."],
+   ["contribute","katkıda bulunmak","Everyone *contributed* to the success."],
+   ["define","tanımlamak","It's hard to *define* happiness."],
+   ["determine","belirlemek","The results will *determine* our next step."],
+   ["establish","kurmak, oluşturmak","They *established* the company in 1990."],
+   ["estimate","tahmin etmek","Experts *estimate* the cost at $5,000."],
+   ["guarantee","garanti etmek","We *guarantee* fast delivery."],
+   ["hesitate","tereddüt etmek","Don't *hesitate* to ask."],
+   ["ignore","görmezden gelmek","She *ignored* my advice."],
+   ["influence","etkilemek","Advertising can *influence* our choices."],
+   ["maintain","sürdürmek, korumak","It's important to *maintain* a balance."],
+   ["persuade","ikna etmek","I *persuaded* him to come."],
+   ["recognize","tanımak","I didn't *recognize* you at first."],
+   ["reflect","yansıtmak","The results *reflect* our hard work."],
+   ["rely","güvenmek, bel bağlamak","You can *rely* on me."],
+   ["remove","kaldırmak, çıkarmak","Please *remove* your shoes."],
+   ["replace","değiştirmek, yerini almak","We need to *replace* the broken window."],
+   ["require","gerektirmek","This job *requires* patience."],
+   ["reveal","ortaya çıkarmak","The study *revealed* surprising results."],
+   ["struggle","zorlanmak, mücadele etmek","Many students *struggle* with math."],
+   ["tend","eğiliminde olmak","People *tend* to forget names."],
+   ["warn","uyarmak","I *warned* you about the risk."],
+   ["accomplish","başarmak, tamamlamak","She *accomplished* a lot this year."],
+   ["acquire","edinmek, kazanmak","He *acquired* new skills quickly."],
+   ["assess","değerlendirmek","Teachers *assess* students regularly."],
+   ["assist","yardım etmek","A nurse will *assist* the doctor."],
+   ["associate","ilişkilendirmek","I *associate* summer with the beach."],
+   ["conduct","yürütmek, gerçekleştirmek","They *conducted* a survey."],
+   ["convince","ikna etmek","You won't *convince* me easily."],
+   ["demonstrate","göstermek, kanıtlamak","Let me *demonstrate* how it works."],
+   ["distinguish","ayırt etmek","It's hard to *distinguish* the twins."],
+   ["emerge","ortaya çıkmak","New problems *emerged*."],
+   ["encounter","karşılaşmak","We *encountered* several difficulties."],
+   ["enable","olanak sağlamak","This tool *enables* faster work."],
+   ["examine","incelemek","The doctor *examined* the patient."],
+   ["generate","üretmek, oluşturmak","Solar panels *generate* electricity."],
+   ["indicate","belirtmek, göstermek","The signs *indicate* danger."],
+   ["obtain","elde etmek","You must *obtain* a permit first."],
+   ["participate","katılmak","Everyone can *participate*."],
+   ["prohibit","yasaklamak","The law *prohibits* smoking indoors."],
+   ["respond","cevap vermek, karşılık vermek","She didn't *respond* to my email."],
+   ["transform","dönüştürmek","The internet *transformed* our lives."],
+   ["abandon","terk etmek, vazgeçmek","They had to *abandon* the plan."],
+   ["accompany","eşlik etmek","I'll *accompany* you to the station."],
+   ["accumulate","biriktirmek, birikmek","Dust *accumulates* quickly."],
+   ["adjust","ayarlamak, uyarlamak","*Adjust* the volume, please."],
+   ["approve","onaylamak","The board *approved* the budget."],
+   ["calculate","hesaplamak","Let me *calculate* the total."],
+   ["clarify","açıklığa kavuşturmak","Could you *clarify* that point?"],
+   ["classify","sınıflandırmak","We *classify* books by subject."],
+   ["collapse","çökmek","The old building *collapsed*."],
+   ["combine","birleştirmek","*Combine* the ingredients."],
+   ["compete","rekabet etmek, yarışmak","Firms *compete* for customers."],
+   ["constitute","oluşturmak, teşkil etmek","These parts *constitute* the whole."],
+   ["convert","dönüştürmek, çevirmek","*Convert* the file to PDF."],
+   ["differ","farklı olmak","Opinions *differ* on this."],
+   ["distribute","dağıtmak","They *distribute* free samples."],
+   ["dominate","hâkim olmak","One team *dominated* the match."],
+   ["eliminate","ortadan kaldırmak, elemek","We must *eliminate* errors."],
+   ["evaluate","değerlendirmek","Teachers *evaluate* progress."],
+   ["exceed","aşmak","Costs *exceeded* the budget."],
+   ["expand","genişlemek, büyümek","The company plans to *expand*."],
+   ["expose","maruz bırakmak, ifşa etmek","The report *exposed* the fraud."],
+   ["extend","uzatmak, genişletmek","They *extended* the deadline."],
+   ["handle","ele almak, başa çıkmak","She can *handle* pressure."],
+   ["identify","tanımlamak, belirlemek","Can you *identify* the problem?"],
+   ["illustrate","örneklemek, göstermek","This example *illustrates* the point."],
+   ["impose","dayatmak, uygulamak","They *imposed* new taxes."],
+   ["interpret","yorumlamak","How do you *interpret* this?"],
+   ["investigate","soruşturmak, araştırmak","Police are *investigating* the case."],
+   ["modify","değiştirmek","We *modified* the design."],
+   ["negotiate","müzakere etmek, pazarlık yapmak","They *negotiated* a deal."],
+   ["occupy","işgal etmek, meşgul etmek","Books *occupy* most of the shelf."],
+   ["overlook","gözden kaçırmak","Don't *overlook* the details."],
+   ["predict","tahmin etmek, öngörmek","Nobody could *predict* the result."],
+   ["propose","önermek, teklif etmek","I *propose* a new plan."],
+   ["react","tepki vermek","How did she *react*?"],
+   ["reject","reddetmek","They *rejected* the offer."],
+   ["represent","temsil etmek","She *represents* our team."],
+   ["resist","direnmek, karşı koymak","He couldn't *resist* the cake."],
+   ["restrict","kısıtlamak","The rules *restrict* access."],
+   ["secure","güvence altına almak","They *secured* a loan."]
+  ],
+  adj:[
+   ["accurate","doğru, isabetli","Please give me an *accurate* answer."],
+   ["anxious","endişeli, kaygılı","She felt *anxious* before the interview."],
+   ["appropriate","uygun","That comment wasn't *appropriate*."],
+   ["aware","farkında","Are you *aware* of the risks?"],
+   ["complex","karmaşık","It's a *complex* problem."],
+   ["curious","meraklı","Children are naturally *curious*."],
+   ["efficient","verimli","This is a more *efficient* method."],
+   ["essential","temel, gerekli","Water is *essential* for life."],
+   ["gradual","kademeli","There was a *gradual* improvement."],
+   ["impressive","etkileyici","Her results were *impressive*."],
+   ["inevitable","kaçınılmaz","Change is *inevitable*."],
+   ["potential","potansiyel, olası","She has great *potential*."],
+   ["precise","kesin, tam","I need the *precise* time."],
+   ["previous","önceki","In my *previous* job, I traveled a lot."],
+   ["rare","nadir","This is a *rare* opportunity."],
+   ["reasonable","makul","The price seems *reasonable*."],
+   ["relevant","ilgili, konuyla alakalı","Is this information *relevant*?"],
+   ["reluctant","isteksiz, gönülsüz","He was *reluctant* to help."],
+   ["significant","önemli, kayda değer","There was a *significant* change."],
+   ["sufficient","yeterli","We have *sufficient* time."],
+   ["temporary","geçici","This is only a *temporary* solution."],
+   ["typical","tipik","It's a *typical* summer day."],
+   ["urgent","acil","This is an *urgent* matter."],
+   ["worthwhile","zahmete değer","The effort was *worthwhile*."],
+   ["adequate","yeterli","The lighting isn't *adequate*."],
+   ["beneficial","faydalı, yararlı","Exercise is *beneficial* to health."],
+   ["considerable","hatırı sayılır, önemli","It took a *considerable* amount of time."],
+   ["constant","sürekli, sabit","There was a *constant* noise."],
+   ["distinct","belirgin, ayrı","They are two *distinct* problems."],
+   ["dramatic","çarpıcı, dramatik","There was a *dramatic* change."],
+   ["flexible","esnek","My working hours are *flexible*."],
+   ["genuine","gerçek, samimi","She showed *genuine* interest."],
+   ["intense","yoğun","The heat was *intense*."],
+   ["moderate","ılımlı, orta","Do *moderate* exercise daily."],
+   ["mutual","karşılıklı","We have a *mutual* friend."],
+   ["numerous","çok sayıda","There were *numerous* complaints."],
+   ["objective","nesnel, tarafsız","Try to stay *objective*."],
+   ["stable","istikrarlı, sağlam","The patient is now *stable*."],
+   ["vital","hayati, çok önemli","Sleep is *vital* for recovery."],
+   ["widespread","yaygın","The disease became *widespread*."],
+   ["abundant","bol, bereketli","Water is *abundant* here."],
+   ["acceptable","kabul edilebilir","That's an *acceptable* answer."],
+   ["accessible","erişilebilir, ulaşılabilir","The building is *accessible* to all."],
+   ["ambitious","hırslı, iddialı","She's very *ambitious*."],
+   ["apparent","belli, aşikâr","It became *apparent* that he was lying."],
+   ["approximate","yaklaşık","Give me an *approximate* figure."],
+   ["cautious","temkinli","Be *cautious* with strangers."],
+   ["competitive","rekabetçi","It's a *competitive* market."],
+   ["complicated","karmaşık","It's a *complicated* situation."],
+   ["consistent","tutarlı, istikrarlı","Her work is *consistent*."],
+   ["contemporary","çağdaş","I enjoy *contemporary* art."],
+   ["critical","kritik, eleştirel","This is a *critical* moment."],
+   ["dependent","bağımlı","Children are *dependent* on adults."],
+   ["desperate","çaresiz, umutsuz","He was *desperate* for help."],
+   ["dominant","baskın, hâkim","It's the *dominant* species."],
+   ["eager","istekli, hevesli","She's *eager* to learn."],
+   ["evident","açık, belli","His talent is *evident*."],
+   ["exceptional","olağanüstü, istisnai","Her results were *exceptional*."],
+   ["extensive","kapsamlı, geniş","They did *extensive* research."],
+   ["fundamental","temel","This is a *fundamental* rule."],
+   ["inadequate","yetersiz","The funding was *inadequate*."],
+   ["incredible","inanılmaz","The story was *incredible*."],
+   ["massive","devasa, çok büyük","It was a *massive* success."],
+   ["mature","olgun","He's very *mature* for his age."],
+   ["minor","küçük, önemsiz","It's just a *minor* issue."],
+   ["notable","dikkate değer, önemli","There was a *notable* difference."],
+   ["remarkable","dikkat çekici, olağanüstü","It was a *remarkable* achievement."],
+   ["rigid","katı, esnek olmayan","The rules are too *rigid*."],
+   ["sensitive","hassas, duyarlı","It's a *sensitive* topic."],
+   ["thorough","titiz, kapsamlı","She did a *thorough* job."],
+   ["willing","istekli, gönüllü","Are you *willing* to help?"]
+  ],
+  adv:[
+   ["apparently","görünüşe göre","*Apparently*, they've cancelled the trip."],
+   ["approximately","yaklaşık olarak","It costs *approximately* fifty liras."],
+   ["constantly","sürekli","He's *constantly* checking his phone."],
+   ["deliberately","kasten, bilerek","She *deliberately* ignored me."],
+   ["frequently","sıkça","We *frequently* eat out."],
+   ["gradually","yavaş yavaş","The pain *gradually* disappeared."],
+   ["increasingly","giderek","It's becoming *increasingly* difficult."],
+   ["obviously","açıkça, belli ki","He was *obviously* upset."],
+   ["rarely","nadiren","She *rarely* complains."],
+   ["seriously","ciddi biçimde","He was *seriously* injured."],
+   ["barely","güçlükle, ancak","I could *barely* stay awake."],
+   ["entirely","tamamen","I *entirely* agree with you."],
+   ["roughly","kabaca, aşağı yukarı","There were *roughly* a hundred people."],
+   ["therefore","bu yüzden, dolayısıyla","He was late; *therefore*, he missed the bus."],
+   ["absolutely","kesinlikle, tamamen","You're *absolutely* right."],
+   ["currently","şu anda, halihazırda","She's *currently* abroad."],
+   ["equally","eşit biçimde, aynı derecede","Both options are *equally* good."],
+   ["essentially","esasen, aslında","It's *essentially* the same thing."],
+   ["mainly","çoğunlukla, başlıca","The audience was *mainly* students."],
+   ["namely","yani, şöyle ki","One thing is missing, *namely* trust."],
+   ["relatively","nispeten, görece","It's a *relatively* small town."],
+   ["widely","yaygın olarak, geniş çapta","The product is *widely* used."],
+   ["altogether","tümüyle, hep birlikte","It was *altogether* different."],
+   ["briefly","kısaca","Let me explain *briefly*."],
+   ["carelessly","dikkatsizce","He drove *carelessly*."],
+   ["commonly","yaygın olarak","It's *commonly* believed."],
+   ["deeply","derinden","I was *deeply* moved."],
+   ["directly","doğrudan","Speak to me *directly*."],
+   ["gently","nazikçe, yumuşakça","*Gently* stir the mixture."],
+   ["hopefully","umarım, inşallah","*Hopefully*, it won't rain."],
+   ["largely","büyük ölçüde","It's *largely* my fault."],
+   ["merely","sadece, yalnızca","It was *merely* a joke."],
+   ["partly","kısmen","That's *partly* true."],
+   ["precisely","tam olarak, kesinlikle","That's *precisely* the point."],
+   ["steadily","istikrarlı biçimde","Prices rose *steadily*."],
+   ["strongly","kuvvetle, şiddetle","I *strongly* disagree."],
+   ["thoroughly","iyice, adamakıllı","Clean it *thoroughly*."]
+  ]
+ },
+ C1:{
+  n:[
+   ["ambiguity","belirsizlik, muğlaklık","There's some *ambiguity* in the contract."],
+   ["assumption","varsayım","Your argument rests on a false *assumption*."],
+   ["bias","önyargı, yanlılık","The report showed a clear *bias*."],
+   ["consensus","uzlaşı, fikir birliği","The team reached a *consensus*."],
+   ["constraint","kısıt, sınırlama","We worked within tight *constraints*."],
+   ["controversy","tartışma, ihtilaf","The decision caused a lot of *controversy*."],
+   ["discrepancy","tutarsızlık, uyuşmazlık","There's a *discrepancy* in the figures."],
+   ["drawback","dezavantaj, sakınca","The main *drawback* is the cost."],
+   ["implication","sonuç, çıkarım","Consider the *implications* of this choice."],
+   ["incentive","teşvik, güdü","There's little *incentive* to change."],
+   ["insight","kavrayış, içgörü","The book offers deep *insight* into the topic."],
+   ["nuance","ince ayrım, nüans","He understands every *nuance* of the language."],
+   ["paradox","paradoks, çelişki","It's a *paradox* that less can be more."],
+   ["perception","algı","Public *perception* of the brand has changed."],
+   ["phenomenon","olgu, fenomen","Climate change is a global *phenomenon*."],
+   ["premise","öncül, dayanak","The plan rests on a shaky *premise*."],
+   ["prospect","olasılık, beklenti","The *prospect* of failure worried her."],
+   ["rationale","gerekçe, mantık","What's the *rationale* behind this rule?"],
+   ["scope","kapsam","That's beyond the *scope* of this study."],
+   ["threshold","eşik","He has a high pain *threshold*."],
+   ["trait","özellik, karakter özelliği","Kindness is her best *trait*."],
+   ["turmoil","kargaşa, karışıklık","The country was in political *turmoil*."],
+   ["vicinity","civar, yakın çevre","There are no shops in the *vicinity*."],
+   ["accountability","hesap verebilirlik","Voters demand more *accountability*."],
+   ["compromise","uzlaşma, taviz","They finally reached a *compromise*."],
+   ["dilemma","ikilem","She faced a difficult *dilemma*."],
+   ["aftermath","sonrası, akabinde","The *aftermath* of the storm was severe."],
+   ["connotation","çağrışım, yan anlam","The word has negative *connotations*."],
+   ["deterrent","caydırıcı unsur","The fine acts as a *deterrent*."],
+   ["equilibrium","denge","The market found its *equilibrium*."],
+   ["hindrance","engel, köstek","Lack of funds was a real *hindrance*."],
+   ["juncture","kritik an, aşama","At this *juncture*, we must decide."],
+   ["legacy","miras, kalıt","She left a lasting *legacy*."],
+   ["leverage","kaldıraç, nüfuz","They used their *leverage* to negotiate."],
+   ["magnitude","büyüklük, önem derecesi","We underestimated the *magnitude* of the task."],
+   ["momentum","ivme, momentum","The campaign gained *momentum*."],
+   ["paradigm","paradigma, model","This is a *paradigm* shift."],
+   ["plight","kötü durum, sıkıntı","The *plight* of refugees moved us."],
+   ["precedent","emsal, örnek","The ruling set a *precedent*."],
+   ["proponent","savunucu, taraftar","She's a strong *proponent* of reform."],
+   ["ramification","sonuç, netice","The decision had wide *ramifications*."],
+   ["sceptic","şüpheci kişi","Even the *sceptics* were convinced."],
+   ["surge","ani artış, dalga","There was a *surge* in demand."],
+   ["viability","uygulanabilirlik, yaşayabilirlik","We questioned the *viability* of the plan."],
+   ["abundance","bolluk","There's an *abundance* of talent here."],
+   ["adversity","sıkıntı, zorluk","She overcame great *adversity*."],
+   ["affinity","yakınlık, ilgi","He has an *affinity* for music."],
+   ["anomaly","anormallik, sapma","The data showed an *anomaly*."],
+   ["autonomy","özerklik, bağımsızlık","Employees value *autonomy*."],
+   ["caveat","uyarı, çekince","There's one *caveat* to consider."],
+   ["coalition","koalisyon, ittifak","They formed a *coalition*."],
+   ["conjecture","varsayım, tahmin","That's mere *conjecture*."],
+   ["cornerstone","temel taşı","Trust is the *cornerstone* of teamwork."],
+   ["correlation","bağıntı, ilişki","There's a strong *correlation*."],
+   ["deviation","sapma","Any *deviation* will be noticed."],
+   ["discourse","söylem, tartışma","The public *discourse* has shifted."],
+   ["disparity","eşitsizlik, uçurum","There's a wage *disparity*."],
+   ["endeavour","çaba, girişim","It was a worthwhile *endeavour*."],
+   ["epitome","timsal, örnek","She's the *epitome* of grace."],
+   ["equity","adalet, hakkaniyet","We promote *equity* at work."],
+   ["facet","yön, cephe","Every *facet* was examined."],
+   ["hallmark","ayırt edici özellik","Precision is the *hallmark* of her work."],
+   ["hypothesis","hipotez, varsayım","The *hypothesis* was confirmed."],
+   ["inclination","eğilim, meyil","I have no *inclination* to argue."],
+   ["influx","akın, akış","There was an *influx* of tourists."],
+   ["integrity","dürüstlük, bütünlük","She's known for her *integrity*."],
+   ["intuition","sezgi","Trust your *intuition*."],
+   ["mediator","arabulucu","A *mediator* helped them agree."],
+   ["notion","kavram, fikir","I reject that *notion*."],
+   ["outset","başlangıç","From the *outset*, it was risky."],
+   ["proximity","yakınlık","The *proximity* to the sea is nice."],
+   ["realm","alan, âlem","That's beyond the *realm* of science."],
+   ["resilience","dayanıklılık, esneklik","Her *resilience* is inspiring."],
+   ["scrutiny","inceleme, mercek altı","The plan faced close *scrutiny*."],
+   ["spectrum","yelpaze, tayf","Opinions cover the whole *spectrum*."],
+   ["stimulus","uyarıcı, teşvik","The tax cut was a *stimulus*."],
+   ["synthesis","sentez, birleşim","The essay is a *synthesis* of ideas."],
+   ["tenacity","azim, kararlılık","Her *tenacity* paid off."],
+   ["trajectory","gidişat, yörünge","The company is on an upward *trajectory*."],
+   ["transparency","şeffaflık","Voters demand *transparency*."],
+   ["upheaval","altüst oluş, kargaşa","The reform caused *upheaval*."],
+   ["verdict","karar, hüküm","The jury reached a *verdict*."]
+  ],
+  v:[
+   ["acknowledge","kabul etmek, teslim etmek","He *acknowledged* his error."],
+   ["advocate","savunmak","She *advocates* for equal rights."],
+   ["allocate","tahsis etmek, ayırmak","We *allocated* funds for research."],
+   ["anticipate","öngörmek, beklemek","We didn't *anticipate* such demand."],
+   ["compile","derlemek","She *compiled* a list of resources."],
+   ["comprise","oluşturmak, kapsamak","The team *comprises* ten members."],
+   ["contradict","çelişmek, yalanlamak","His actions *contradict* his words."],
+   ["cope","başa çıkmak","How do you *cope* with stress?"],
+   ["derive","türetmek, elde etmek","The word *derives* from Latin."],
+   ["diminish","azalmak, azaltmak","His influence *diminished* over time."],
+   ["emphasize","vurgulamak","She *emphasized* the importance of sleep."],
+   ["enhance","geliştirmek, artırmak","Music can *enhance* your mood."],
+   ["exaggerate","abartmak","Don't *exaggerate* the problem."],
+   ["facilitate","kolaylaştırmak","The app *facilitates* communication."],
+   ["implement","uygulamak, hayata geçirmek","We'll *implement* the new system soon."],
+   ["imply","ima etmek","Are you *implying* that I'm wrong?"],
+   ["justify","haklı çıkarmak, gerekçelendirmek","How do you *justify* this expense?"],
+   ["mitigate","hafifletmek, azaltmak","Steps were taken to *mitigate* the risk."],
+   ["overcome","üstesinden gelmek","She *overcame* many difficulties."],
+   ["perceive","algılamak","How do you *perceive* the situation?"],
+   ["pursue","peşinden gitmek, sürdürmek","He decided to *pursue* a career in law."],
+   ["resemble","benzemek","She *resembles* her mother."],
+   ["resolve","çözmek, karara varmak","They *resolved* the dispute peacefully."],
+   ["undermine","baltalamak, zayıflatmak","Criticism can *undermine* confidence."],
+   ["utilize","kullanmak, yararlanmak","We should *utilize* our resources better."],
+   ["withstand","dayanmak, karşı koymak","The bridge can *withstand* strong winds."],
+   ["alleviate","hafifletmek, dindirmek","The medicine helps *alleviate* pain."],
+   ["ascertain","belirlemek, tespit etmek","We must *ascertain* the facts."],
+   ["augment","artırmak, çoğaltmak","They *augmented* the team with experts."],
+   ["circumvent","atlatmak, dolanmak","They tried to *circumvent* the rules."],
+   ["consolidate","pekiştirmek, birleştirmek","The company *consolidated* its position."],
+   ["curtail","kısıtlamak, azaltmak","We had to *curtail* spending."],
+   ["delegate","devretmek, yetki vermek","A good leader knows how to *delegate*."],
+   ["deteriorate","kötüleşmek, bozulmak","His health began to *deteriorate*."],
+   ["discern","ayırt etmek, seçmek","It's hard to *discern* the truth."],
+   ["entail","gerektirmek, beraberinde getirmek","The job *entails* frequent travel."],
+   ["exemplify","örneklemek, temsil etmek","This case *exemplifies* the problem."],
+   ["foster","teşvik etmek, beslemek","We aim to *foster* creativity."],
+   ["impede","engellemek, sekteye uğratmak","Heavy traffic *impeded* our progress."],
+   ["instil","aşılamak","Parents *instil* good habits in children."],
+   ["reconcile","bağdaştırmak, uzlaştırmak","It's hard to *reconcile* the two views."],
+   ["reinforce","güçlendirmek, pekiştirmek","This *reinforces* my point."],
+   ["scrutinize","didik didik incelemek","Auditors *scrutinize* every expense."],
+   ["yield","vermek, boyun eğmek","The investment *yielded* high returns."],
+   ["abolish","kaldırmak, ilga etmek","They *abolished* the old law."],
+   ["accommodate","barındırmak, uyum sağlamak","The hall can *accommodate* 300."],
+   ["adhere","bağlı kalmak, uymak","Please *adhere* to the rules."],
+   ["allege","iddia etmek","They *allege* he stole money."],
+   ["amend","değiştirmek, düzeltmek","We had to *amend* the contract."],
+   ["aspire","özlemek, hedeflemek","She *aspires* to become a leader."],
+   ["attain","ulaşmak, elde etmek","He *attained* his goals."],
+   ["attribute","atfetmek, bağlamak","She *attributes* her success to luck."],
+   ["compel","zorlamak, mecbur etmek","Nothing can *compel* me to lie."],
+   ["comply","uymak, itaat etmek","You must *comply* with the policy."],
+   ["conceive","tasarlamak, düşünmek","It's hard to *conceive* such a plan."],
+   ["condemn","kınamak, mahkûm etmek","Leaders *condemned* the attack."],
+   ["contemplate","düşünmek, tefekkür etmek","She *contemplated* the offer."],
+   ["deduce","çıkarım yapmak, sonuç çıkarmak","We can *deduce* the answer."],
+   ["delineate","belirlemek, ana hatlarıyla çizmek","The report *delineates* the plan."],
+   ["denounce","kınamak, ihbar etmek","Critics *denounced* the decision."],
+   ["deplete","tüketmek, bitirmek","We *depleted* our savings."],
+   ["discard","atmak, elden çıkarmak","*Discard* any broken parts."],
+   ["dispute","tartışmak, itiraz etmek","Nobody can *dispute* the facts."],
+   ["divert","saptırmak, yönünü değiştirmek","They *diverted* the traffic."],
+   ["embody","cisimleştirmek, temsil etmek","She *embodies* kindness."],
+   ["encompass","kapsamak, içermek","The course *encompasses* many topics."],
+   ["endorse","desteklemek, onaylamak","Several stars *endorsed* the product."],
+   ["entice","cezbetmek, ayartmak","Discounts *entice* shoppers."],
+   ["evoke","çağrıştırmak, uyandırmak","The song *evokes* memories."],
+   ["exert","sarf etmek, uygulamak","She *exerts* great influence."],
+   ["formulate","formüle etmek, oluşturmak","We *formulated* a plan."],
+   ["hinder","engellemek, güçleştirmek","Bad weather *hindered* the search."],
+   ["incur","maruz kalmak, uğramak","You may *incur* extra charges."],
+   ["integrate","entegre etmek, bütünleştirmek","We must *integrate* the systems."],
+   ["intervene","müdahale etmek, araya girmek","The police had to *intervene*."],
+   ["nurture","beslemek, yetiştirmek","Good teachers *nurture* talent."],
+   ["penetrate","nüfuz etmek, delip geçmek","Light couldn't *penetrate* the fog."],
+   ["postulate","varsaymak, öne sürmek","The theory *postulates* three stages."],
+   ["relinquish","vazgeçmek, bırakmak","He refused to *relinquish* control."],
+   ["suppress","bastırmak, örtbas etmek","She tried to *suppress* a smile."],
+   ["transcend","aşmak, üstüne çıkmak","Great art *transcends* time."],
+   ["warrant","gerektirmek, haklı çıkarmak","The case *warrants* attention."]
+  ],
+  adj:[
+   ["abstract","soyut","It's a rather *abstract* concept."],
+   ["ambiguous","belirsiz, muğlak","The instructions were *ambiguous*."],
+   ["coherent","tutarlı","She gave a *coherent* explanation."],
+   ["compelling","inandırıcı, ilgi çekici","He made a *compelling* argument."],
+   ["comprehensive","kapsamlı","The report is very *comprehensive*."],
+   ["contradictory","çelişkili","The two reports are *contradictory*."],
+   ["crucial","çok önemli, kritik","Timing is *crucial* here."],
+   ["deliberate","kasıtlı, bilinçli","It was a *deliberate* attempt to mislead."],
+   ["diverse","çeşitli, farklı","We have a *diverse* team."],
+   ["explicit","açık, net","She gave *explicit* instructions."],
+   ["feasible","uygulanabilir, mümkün","Is this plan *feasible*?"],
+   ["inherent","doğasında olan, içkin","There's an *inherent* risk in the job."],
+   ["intricate","karmaşık, ince işlenmiş","It's an *intricate* design."],
+   ["profound","derin","The book had a *profound* effect on me."],
+   ["prominent","önde gelen, göze çarpan","She's a *prominent* scientist."],
+   ["redundant","gereksiz, fazlalık","This sentence is *redundant*."],
+   ["robust","sağlam, güçlü","We need a more *robust* system."],
+   ["subtle","ince, göze çarpmayan","There's a *subtle* difference between them."],
+   ["sustainable","sürdürülebilir","We need *sustainable* energy sources."],
+   ["vague","belirsiz, muğlak","His answer was rather *vague*."],
+   ["viable","yaşayabilir, uygulanabilir","Is it a *viable* option?"],
+   ["vivid","canlı, net","I have a *vivid* memory of that day."],
+   ["arbitrary","keyfi, rastgele","The rules seem *arbitrary*."],
+   ["plausible","makul, akla yatkın","That's a *plausible* explanation."],
+   ["ubiquitous","her yerde bulunan","Smartphones are now *ubiquitous*."],
+   ["meticulous","titiz, çok dikkatli","She's *meticulous* about details."],
+   ["detrimental","zararlı","Stress is *detrimental* to health."],
+   ["elaborate","ayrıntılı, özenli","He gave an *elaborate* explanation."],
+   ["pragmatic","pragmatik, gerçekçi","We need a *pragmatic* approach."],
+   ["resilient","dayanıklı, çabuk toparlanan","Children are surprisingly *resilient*."],
+   ["lucrative","kazançlı, kârlı","It's a *lucrative* business."],
+   ["tentative","geçici, temkinli","We reached a *tentative* agreement."],
+   ["paramount","en önemli, üstün","Safety is *paramount*."],
+   ["ambivalent","kararsız, çelişkili duygular içinde","She felt *ambivalent* about the offer."],
+   ["scarce","kıt, az bulunur","Fresh water is *scarce* here."],
+   ["formidable","zorlu, göz korkutucu","They faced a *formidable* opponent."],
+   ["versatile","çok yönlü","It's a *versatile* tool."],
+   ["cohesive","birbirine bağlı, uyumlu","We need a *cohesive* strategy."],
+   ["arduous","çok zor, yorucu","It was an *arduous* journey."],
+   ["superficial","yüzeysel","His knowledge is rather *superficial*."],
+   ["adept","usta, becerikli","She's *adept* at negotiation."],
+   ["adverse","olumsuz, ters","The drug has *adverse* effects."],
+   ["articulate","akıcı konuşan, iyi ifade eden","He's a very *articulate* speaker."],
+   ["astute","kurnaz, zeki","She made an *astute* observation."],
+   ["authentic","özgün, gerçek","It's an *authentic* recipe."],
+   ["autonomous","özerk, bağımsız","It's an *autonomous* region."],
+   ["benevolent","hayırsever, iyiliksever","He's a *benevolent* leader."],
+   ["candid","açık sözlü, samimi","She gave a *candid* answer."],
+   ["concise","özlü, kısa ve öz","Keep your report *concise*."],
+   ["conducive","elverişli, yardımcı","Quiet is *conducive* to study."],
+   ["conspicuous","göze çarpan, dikkat çekici","He felt *conspicuous* in the crowd."],
+   ["daunting","göz korkutan, ürkütücü","It's a *daunting* task."],
+   ["discreet","ihtiyatlı, ağzı sıkı","Please be *discreet* about this."],
+   ["eloquent","belagatli, etkili konuşan","She gave an *eloquent* speech."],
+   ["erratic","düzensiz, kararsız","His behaviour was *erratic*."],
+   ["imminent","yakında olacak, an meselesi","A storm is *imminent*."],
+   ["impeccable","kusursuz, mükemmel","Her manners are *impeccable*."],
+   ["indispensable","vazgeçilmez","He's *indispensable* to the team."],
+   ["intriguing","ilgi çekici, merak uyandıran","It's an *intriguing* idea."],
+   ["intrinsic","özünde olan, asıl","It has *intrinsic* value."],
+   ["lucid","açık, anlaşılır","She gave a *lucid* explanation."],
+   ["mundane","sıradan, bayağı","The job is rather *mundane*."],
+   ["nuanced","ince ayrımlı, incelikli","It's a *nuanced* argument."],
+   ["obsolete","modası geçmiş, kullanılmayan","The technology is *obsolete*."],
+   ["overt","açık, aleni","There was no *overt* hostility."],
+   ["profuse","bol, aşırı","He offered *profuse* apologies."],
+   ["prudent","ihtiyatlı, tedbirli","It's *prudent* to save money."],
+   ["relentless","amansız, durmak bilmeyen","The pressure was *relentless*."],
+   ["sceptical","şüpheci","I'm *sceptical* about the claim."],
+   ["staunch","sadık, sıkı","He's a *staunch* supporter."]
+  ],
+  adv:[
+   ["accordingly","buna göre, uygun şekilde","Plans changed, so we acted *accordingly*."],
+   ["arguably","muhtemelen, tartışmasız","She's *arguably* the best player."],
+   ["consequently","sonuç olarak, dolayısıyla","He didn't study; *consequently*, he failed."],
+   ["inevitably","kaçınılmaz olarak","Mistakes *inevitably* happen."],
+   ["notably","özellikle, dikkate değer biçimde","Several people, *notably* Ali, disagreed."],
+   ["predominantly","ağırlıklı olarak","The area is *predominantly* rural."],
+   ["presumably","muhtemelen, herhalde","He's late; *presumably*, he missed the train."],
+   ["profoundly","derinden","The war *profoundly* changed society."],
+   ["simultaneously","aynı anda","The two events happened *simultaneously*."],
+   ["subsequently","daha sonra, sonrasında","She fell ill and *subsequently* resigned."],
+   ["thereby","böylece","He saved money, *thereby* reducing costs."],
+   ["ultimately","nihayetinde, sonuçta","*Ultimately*, the choice is yours."],
+   ["inadvertently","istemeden, farkında olmadan","I *inadvertently* deleted the file."],
+   ["explicitly","açıkça","She *explicitly* told us not to be late."],
+   ["henceforth","bundan böyle","*Henceforth*, meetings start at nine."],
+   ["invariably","her zaman, değişmez biçimde","He *invariably* arrives late."],
+   ["markedly","belirgin biçimde","Results improved *markedly*."],
+   ["nonetheless","yine de, buna rağmen","It's risky; *nonetheless*, we'll try."],
+   ["overwhelmingly","ezici çoğunlukla","They voted *overwhelmingly* in favor."],
+   ["paradoxically","çelişkili biçimde","*Paradoxically*, less is often more."],
+   ["sparingly","idareli, az miktarda","Use salt *sparingly*."],
+   ["vehemently","şiddetle, hararetle","She *vehemently* denied it."],
+   ["adamantly","kararlılıkla, ısrarla","She *adamantly* refused."],
+   ["aptly","yerinde biçimde, uygun şekilde","The film was *aptly* named."],
+   ["covertly","gizlice","They met *covertly*."],
+   ["discreetly","ihtiyatlıca, belli etmeden","He *discreetly* left the room."],
+   ["eminently","son derece, fazlasıyla","She's *eminently* qualified."],
+   ["fervently","hararetle, ateşli biçimde","They *fervently* believed in it."],
+   ["implicitly","dolaylı olarak, üstü kapalı","You *implicitly* agreed."],
+   ["incidentally","bu arada, tesadüfen","*Incidentally*, I saw her yesterday."],
+   ["inherently","doğası gereği","The task is *inherently* risky."],
+   ["ostensibly","görünüşte, sözde","He left, *ostensibly* to rest."],
+   ["profusely","bol bol, aşırı biçimde","She apologized *profusely*."],
+   ["seemingly","görünüşe göre","It was a *seemingly* simple task."],
+   ["staunchly","sıkı biçimde, kararlılıkla","He *staunchly* defended her."],
+   ["tacitly","zımnen, sessizce","They *tacitly* approved."]
+  ]
+ }
+};
+
+const GROUPS = [["n","İsimler"],["v","Fiiller"],["adj","Sıfatlar"],["adv","Zarflar"]];
+const GROUP_TR = {n:"isim",v:"fiil",adj:"sıfat",adv:"zarf"};
+const PER_GROUP = 20;
+const DAY = 86400000;
+const INTERVAL = {1:0, 2:1, 3:3, 4:7, 5:16}; // Leitner box -> gün
+const STORE = "vocab_v2";
+
+/* ============================ STATE / STORAGE ============================ */
+let progress = {};   // id -> {box, next, seen}
+let settings = {level:"B1", groups:["n","v","adj","adv"], dir:"tr2en", mode:"card"};
+function loadStore(){
+  try{
+    const r = JSON.parse(localStorage.getItem(STORE)||"{}");
+    if(r.progress) progress = r.progress;
+    if(r.settings) settings = Object.assign(settings, r.settings);
+  }catch(e){}
+}
+function saveStore(){ try{ localStorage.setItem(STORE, JSON.stringify({progress,settings})); }catch(e){} }
+loadStore();
+
+const id = (lvl,grp,en)=> lvl+"|"+grp+"|"+en;
+function st(i){ return progress[i] || (progress[i]={box:1,next:0,seen:0}); }
+
+/* ============================ HELPERS ============================ */
+const stage = document.getElementById("stage");
+const homeBtn = document.getElementById("homeBtn");
+homeBtn.addEventListener("click", renderSetup);
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; }
+function targetForm(ex){ const m=ex.match(/\*(.+?)\*/); return m?m[1]:""; }
+function plainEx(ex){ return ex.replace(/\*(.+?)\*/,"$1"); }
+function clozeEx(ex){ return ex.replace(/\*(.+?)\*/,'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>'); }
+function norm(s){ return (s||"").toLocaleLowerCase("tr").trim().replace(/[.,!?;:"']/g,"").replace(/\s+/g," "); }
+function trOptions(tr){ return tr.split(/[,;]|\bveya\b/).map(x=>norm(x)).filter(Boolean); }
+function speak(t){ try{ if(!("speechSynthesis"in window))return; speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t); u.lang="en-US"; u.rate=.9; speechSynthesis.speak(u);}catch(e){} }
+function masteredCount(lvl){
+  let c=0; for(const g of ["n","v","adj","adv"]) for(const w of DATA[lvl][g]){ const s=progress[id(lvl,g,w[0])]; if(s&&s.box>=4)c++; }
+  return c;
+}
+function levelTotal(lvl){ return DATA[lvl].n.length+DATA[lvl].v.length+DATA[lvl].adj.length+DATA[lvl].adv.length; }
+
+/* ============================ SETUP SCREEN ============================ */
+function renderSetup(){
+  homeBtn.style.display="none";
+  const s=settings;
+  const levelChips=["B1","B2","C1"].map(l=>{
+    const m=masteredCount(l), t=levelTotal(l);
+    return `<button class="chip ${s.level===l?'on':''}" data-level="${l}">${l}<small>${m}/${t} öğrenildi</small></button>`;
+  }).join("");
+  const groupChips=GROUPS.map(([k,label])=>{
+    const on=s.groups.includes(k);
+    return `<button class="chip ${on?'on':''}" data-group="${k}">${label}<small>${DATA[s.level][k].length} kelime</small></button>`;
+  }).join("");
+  const dirChips=[["tr2en","Türkçe → İngilizce"],["en2tr","İngilizce → Türkçe"]]
+    .map(([k,l])=>`<button class="chip ${s.dir===k?'on':''}" data-dir="${k}">${l}</button>`).join("");
+  const modeChips=[["card","Kart","dokun-çevir"],["cloze","Cloze","cümlede boşluk"],["type","Yazarak","cevabı yaz"]]
+    .map(([k,l,d])=>`<button class="chip ${s.mode===k?'on':''}" data-mode="${k}">${l}<small>${d}</small></button>`).join("");
+
+  stage.innerHTML=`
+   <div class="setup">
+     <div class="field"><label>Seviye</label><div class="chips">${levelChips}</div></div>
+     <div class="field"><label>Gruplar (her turda her gruptan ${PER_GROUP})</label><div class="chips" id="groupChips">${groupChips}</div></div>
+     <div class="field"><label>Yön</label><div class="chips">${dirChips}</div></div>
+     <div class="field"><label>Çalışma modu</label><div class="chips">${modeChips}</div></div>
+     <button class="start" id="startBtn">Tura başla</button>
+     <div class="stats" id="poolInfo"></div>
+     <div style="text-align:center"><button class="reset-link" id="resetLink">Tüm ilerlemeyi sıfırla</button></div>
+   </div>`;
+
+  stage.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{settings.level=b.dataset.level;saveStore();renderSetup();});
+  stage.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.group, i=settings.groups.indexOf(k);
+    if(i>=0){ if(settings.groups.length>1) settings.groups.splice(i,1); } else settings.groups.push(k);
+    saveStore(); renderSetup();
+  });
+  stage.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{settings.dir=b.dataset.dir;saveStore();renderSetup();});
+  stage.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{settings.mode=b.dataset.mode;saveStore();renderSetup();});
+  stage.querySelector("#startBtn").onclick=startRound;
+  stage.querySelector("#resetLink").onclick=()=>{
+    if(confirm("Tüm seviyelerdeki ilerleme sıfırlansın mı?")){ progress={}; saveStore(); renderSetup(); }
+  };
+  // pool info
+  let pool=0, due=0;
+  for(const g of settings.groups){ const arr=DATA[settings.level][g];
+    pool+=Math.min(PER_GROUP,arr.length);
+    for(const w of arr){ const s2=progress[id(settings.level,g,w[0])]; if(!s2||s2.next<=Date.now()) due++; }
+  }
+  const modeNote = settings.mode==="cloze" ? " · Cloze modunda cümledeki İngilizce kelime boş bırakılır." : "";
+  stage.querySelector("#poolInfo").innerHTML=`Bu turda ~${pool} soru · tekrar zamanı gelen: ${due}${modeNote}`;
+}
+
+/* ============================ ROUND ============================ */
+let queue=[], qIndex=0, roundStats={ok:0,again:0};
+
+function buildQueue(){
+  const lvl=settings.level, out=[];
+  for(const g of settings.groups){
+    const arr=DATA[lvl][g].map(w=>({level:lvl,group:g,en:w[0],tr:w[1],ex:w[2]}));
+    arr.sort((a,b)=>{
+      const sa=st(id(lvl,a.group,a.en)), sb=st(id(lvl,b.group,b.en));
+      const da=sa.next<=Date.now()?0:1, db=sb.next<=Date.now()?0:1;
+      if(da!==db) return da-db;
+      if(sa.box!==sb.box) return sa.box-sb.box;
+      if(sa.seen!==sb.seen) return sa.seen-sb.seen;
+      return Math.random()-.5;
+    });
+    out.push(...arr.slice(0,PER_GROUP));
+  }
+  return shuffle(out);
+}
+function startRound(){
+  queue=buildQueue(); qIndex=0; roundStats={ok:0,again:0};
+  if(queue.length===0){ renderSetup(); return; }
+  homeBtn.style.display="";
+  renderQuestion();
+}
+function grade(q, correct){
+  const s=st(id(q.level,q.group,q.en)); s.seen++;
+  if(correct){ s.box=Math.min(s.box+1,5); roundStats.ok++; }
+  else{ s.box=1; roundStats.again++; }
+  s.next=Date.now()+INTERVAL[s.box]*DAY;
+  saveStore();
+  qIndex++;
+  if(qIndex>=queue.length) renderSummary(); else renderQuestion();
+}
+function topBar(){
+  const pct=Math.round(qIndex/queue.length*100);
+  return `<div class="roundtop">
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="rcount">${qIndex+1} / ${queue.length}</div>
+    </div>`;
+}
+function posLabel(q){ return `<div class="pos">${settings.level} · ${GROUP_TR[q.group]}</div>`; }
+
+function renderQuestion(){
+  const q=queue[qIndex];
+  if(settings.mode==="card") return renderCard(q);
+  if(settings.mode==="cloze") return renderCloze(q);
+  return renderTyped(q);
+}
+
+/* ---- mode: flip card ---- */
+function renderCard(q){
+  const promptIsTr = settings.dir==="tr2en";
+  const front = promptIsTr ? q.tr : q.en;
+  const back  = promptIsTr ? q.en : q.tr;
+  const speakOnFront = !promptIsTr; // speak whichever side shows English
+  stage.innerHTML = topBar()+`
+    <div class="qarea">
+      <div class="card" id="card">
+        <div class="card-inner">
+          <div class="face front">
+            ${speakOnFront?`<button class="speak" id="sp">🔊</button>`:``}
+            ${posLabel(q)}<div class="word">${front}</div>
+            <div class="hint">dokun → çevir</div>
+          </div>
+          <div class="face back">
+            ${!speakOnFront?`<button class="speak" id="sp">🔊</button>`:``}
+            ${posLabel(q)}<div class="word">${back}</div>
+            <div class="example">“${plainEx(q.ex)}”</div>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn again" id="againBtn">↻ Tekrar</button>
+        <button class="btn know" id="knowBtn">✓ Biliyorum</button>
+      </div>
+    </div>`;
+  const card=stage.querySelector("#card");
+  card.onclick=()=>card.classList.toggle("flipped");
+  const sp=stage.querySelector("#sp"); if(sp) sp.onclick=e=>{e.stopPropagation();speak(q.en);};
+  stage.querySelector("#againBtn").onclick=()=>grade(q,false);
+  stage.querySelector("#knowBtn").onclick=()=>grade(q,true);
+}
+
+/* ---- mode: cloze (İngilizce cümlede boşluk) ---- */
+function renderCloze(q){
+  stage.innerHTML = topBar()+`
+    <div class="qarea">
+      <div class="panel">
+        ${posLabel(q)}
+        <div class="sentence" id="sent">${clozeEx(q.ex)}</div>
+        <div class="cue">ipucu: <b>${q.tr}</b></div>
+      </div>
+      <div class="actions"><button class="btn primary full" id="showBtn">Cevabı göster</button></div>
+    </div>`;
+  stage.querySelector("#showBtn").onclick=()=>{
+    stage.querySelector("#sent").innerHTML = plainEx(q.ex).replace(targetForm(q.ex),
+      `<span style="color:var(--brand);font-weight:800">${targetForm(q.ex)}</span>`);
+    speak(q.en);
+    stage.querySelector(".actions").innerHTML=`
+      <button class="btn again" id="againBtn">↻ Bilemedim</button>
+      <button class="btn know" id="knowBtn">✓ Bildim</button>`;
+    stage.querySelector("#againBtn").onclick=()=>grade(q,false);
+    stage.querySelector("#knowBtn").onclick=()=>grade(q,true);
+  };
+}
+
+/* ---- mode: typed ---- */
+function renderTyped(q){
+  const promptIsTr = settings.dir==="tr2en";
+  const prompt = promptIsTr ? q.tr : q.en;
+  stage.innerHTML = topBar()+`
+    <div class="qarea">
+      <div class="panel">
+        ${posLabel(q)}
+        <div class="word" style="font-size:clamp(24px,7vw,38px)">${prompt}</div>
+        <div class="cue">${promptIsTr?"İngilizcesini yaz":"Türkçesini yaz"}</div>
+        <input class="answer" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="cevabın…">
+      </div>
+      <div class="actions"><button class="btn primary full" id="checkBtn">Kontrol et</button></div>
+    </div>`;
+  const input=stage.querySelector("#ans");
+  setTimeout(()=>input.focus(),50);
+  const check=()=>{
+    const val=norm(input.value);
+    if(!val) return;
+    let correct;
+    if(promptIsTr) correct = norm(q.en)===val;
+    else correct = trOptions(q.tr).includes(val);
+    showTypedResult(q, correct, promptIsTr);
+  };
+  stage.querySelector("#checkBtn").onclick=check;
+  input.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
+}
+function showTypedResult(q, correct, promptIsTr){
+  const answer = promptIsTr ? q.en : q.tr;
+  stage.querySelector(".panel").innerHTML=`
+    ${posLabel(q)}
+    <div class="verdict ${correct?'ok':'no'}">${correct?"✓ Doğru":"✗ Yanlış"}</div>
+    <div class="reveal"><div class="big">${answer}</div>
+      <div class="sub">“${plainEx(q.ex)}”</div></div>`;
+  speak(q.en);
+  stage.querySelector(".actions").innerHTML = correct
+    ? `<button class="btn know full" id="nextBtn">Devam →</button>`
+    : `<button class="btn ghost" id="knewBtn">Yine de biliyordum</button>
+       <button class="btn primary" id="nextBtn">Devam →</button>`;
+  stage.querySelector("#nextBtn").onclick=()=>grade(q,correct);
+  const kb=stage.querySelector("#knewBtn"); if(kb) kb.onclick=()=>grade(q,true);
+}
+
+/* ---- summary ---- */
+function renderSummary(){
+  homeBtn.style.display="";
+  const total=roundStats.ok+roundStats.again;
+  const perfect=roundStats.again===0;
+  stage.innerHTML=`
+    <div class="done">
+      <div class="ring">${perfect?"🎉":"✅"}</div>
+      <h2>Tur bitti!</h2>
+      <div class="row">
+        <div class="stat"><b style="color:var(--know)">${roundStats.ok}</b><span>bildin</span></div>
+        <div class="stat"><b style="color:var(--again)">${roundStats.again}</b><span>tekrar</span></div>
+        <div class="stat"><b>${total}</b><span>toplam</span></div>
+      </div>
+      <button class="btn primary" id="again">Aynı ayarlarla yeni tur</button>
+      <button class="btn ghost" id="back" style="margin-top:10px">Ayarları değiştir</button>
+    </div>`;
+  stage.querySelector("#again").onclick=startRound;
+  stage.querySelector("#back").onclick=renderSetup;
+}
+
+/* ============================ GO ============================ */
+renderSetup();
+</script>
+</body>
+</html>
